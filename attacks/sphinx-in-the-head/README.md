@@ -1,9 +1,12 @@
 # Sphinx-in-the-Head
 
-> **VERIFIED ATTACK.** A one-signing-query fresh-message non-frameability
-> forgery in the complete typed paper model. The result passed primary and
-> fresh-context independent reproduction, hostile review, final exact-target
-> history review, and independent exact-byte publication review.
+> **REASSESSMENT — 30 NOVEMBER 2026: `CONDITIONAL_FINDING`; NOT A COUNTED
+> ATTACK.** The retained result is conditional on selecting Appendix E.2's
+> fixed-arity formulas as the outer `H1` dispatcher and completing `TVf` in the
+> natural statement-bound way. The frozen paper does not unambiguously fix that
+> dispatcher, no complete author verifier was available, and the later TOPS
+> endpoint was not assessed. See
+> [`REASSESSMENT-2026-11-30.md`](REASSESSMENT-2026-11-30.md).
 
 | Field | Value |
 |---|---|
@@ -13,32 +16,36 @@
 | Family | Fully dynamic group signature from symmetric primitives with LowMC/Davies--Meyer hashing |
 | Competition history | None applicable |
 | Prior public attack history | None located against the exact scheme, version, and profile in the searches performed as of 2026-10-24 |
-| Result | One-query adaptive fresh-message forgery and Figure-8 non-frameability violation in the complete typed paper model |
+| Result | Conditional E.2-policy Figure-8 retargeting; non-counted specification finding |
 | Technique | Deterministic zero-extension/message-randomizer retargeting through the unframed `H1(msg\|str)` boundary |
 | Technique originality | No general novelty claimed; Davies--Meyer, zero-extension, fixed-point, and retargeting ideas are established background |
-| Affected parameters | TEST2: `(n,q,h,d,k,NR,NU)=(255,1024,1,16,70,1120,70)`, claimed quantum-128 context, group capacity `2^10`, Appendix-B Algorithm-2 zero padding |
+| Evaluated profile | TEST2: `(n,q,h,d,k,NR,NU)=(255,1024,1,16,70,1120,70)`, claimed quantum-128 context, group capacity `2^10`, Appendix-B Algorithm-2 zero padding |
 | Queries | 1 honest `GSigHU` query on the empty string; 1 permitted `TraceU` query with `RL_0` |
 | Measured independent replay | 0.01501373597420752 s candidate-internal time, 21,504 KiB peak `RUSAGE_SELF`, one worker, one trial |
-| Design level | Yes, for the complete typed construction printed in the paper |
-| Condition | Appendix E.2's one- and two-block formulas instantiate the two relevant `sid` calls |
-| Independent reproduction | PASS; exact clean-room code and evidence retained byte-for-byte and separately validated |
-| Execution boundary | Ideal hidden-key proof/credential capabilities and ideal primitive surrogates; no author-byte or real LowMC/M-FORS/MPCitH execution |
+| Classification | Paper/specification level only; `CONDITIONAL_FINDING`; not counted as a verified attack |
+| Condition | Outer `H1` selects Appendix E.2 `hash_1` for the original `n`-bit input and `hash_1a` for the transformed `2n`-bit input; `TVf` uses the natural statement-bound completion |
+| Independent reproduction | PASS for the selected conditional model; 132/132 retained-evidence assertions validated |
+| Execution boundary | The model programs the disputed dispatcher and uses ideal hidden-key proof/credential capabilities; author-verifier acceptance is not established because the complete verifier is absent |
+| Later TOPS endpoint | Not assessed; no impact claim |
 | AI provenance | AI-assisted reconstruction, cryptanalysis, implementation coordination, reproduction, review, and writing; Daybreak Blue at ultra reasoning |
 | Human verification | Not performed and not required by the project |
 | Last attack-history search | 24 October 2026; final exact-target recheck PASS |
 
 ## Impact
 
-One honest signature on the empty bit string can be transformed into a
-signature on a never-queried 255-bit message. The ordinary typed-paper
-verifier accepts the transformed object, and the paper's ordinary tracing and
-tracing-verification algorithms attribute it to the honest member. The output
-therefore wins the paper's Figure-8 non-frameability game and also meets the
-stricter ordinary fresh-message condition.
+If the outer `H1` dispatcher selects the Appendix E.2 one- and two-block
+formulas for the two relevant inputs, one honest signature on the empty bit
+string can be transformed into a signature on a never-queried 255-bit message.
+Under the natural statement-bound completion of `TVf`, the selected typed model
+accepts the transformed object and wins the paper's Figure-8 non-frameability
+game at epoch zero.
 
-The result does not recover a member key, an equivalent signing key, a proof
-witness, or an authority secret. It is a design-level paper-model result, not
-a claim that a released binary or deployed verifier accepts particular bytes.
+The frozen paper does not uniquely require that dispatcher, and the pinned
+source has no complete outer verifier with which to test the transformation.
+The result therefore does not establish an unconditional scheme forgery,
+author-verifier acceptance, or a counted design attack. It also does not
+recover a member key, equivalent signing key, proof witness, or authority
+secret.
 
 ## Attack at a glance
 
@@ -62,19 +69,20 @@ msg*   = u
 Sigma* = (0^255, stt, com, pi_G).
 ```
 
-Appendix E.2 gives, for the relevant one- and two-block cases,
+Appendix E.2 gives the following one- and two-block formulas:
 
 ```text
-H1(u)        = low_mc(u, 0^255)
-H1(u||0^255) = low_mc(u, 0^255) xor 0^255 = H1(u).
+hash_1(u)          = low_mc(u, 0^255)
+hash_1a(u, 0^255)  = low_mc(u, 0^255) xor 0^255 = hash_1(u).
 ```
 
-The original and transformed pairs therefore induce the same `sid`. The raw
+If those formulas govern outer `sid`, the original and transformed pairs
+induce the same `sid`. The raw
 `msg` and `str` are not separately present in the printed public statement
 `(gp,rpk,gid,sid,stt,com)` for `pi_G`, so retaining `stt`, `com`, and `pi_G`
-leaves that statement unchanged. With `RL_0` empty, ordinary `GVf` accepts.
-The permitted `TraceU` query returns the honest identity and `pi_t*`; the final
-`TVf` call accepts at `tau=0`.
+leaves that statement unchanged. In the selected model, `GVf` accepts with
+`RL_0` empty, and the permitted `TraceU` query plus the natural statement-bound
+`TVf` completion returns one at `tau=0`.
 
 The sole signing query is on the 0-bit string, while `msg*` is a 255-bit
 string. Freshness therefore holds even in the rare edge case `u=0^255`, where
@@ -92,25 +100,29 @@ trees start with 70 roots, append 58 `0^255` leaves to capacity 128, and use a
 complete height-7 Appendix-B Algorithm-2 tree. The Appendix-E.5 node-lifting
 variant is excluded.
 
-The typed model covers ordinary `GSig`, `GVf`, `Trace`, and `TVf`, plus the
-complete Figure-8 endpoint: one `AddHU`, one `GSigHU(epsilon)`, one
-`TraceU(RL_0,...)`, exact-pair freshness, strict message freshness, ordinary
-verification, honest attribution, and `tau=0`.
+The typed model covers modeled `GSig`, `GVf`, `Trace`, and `TVf`, plus the
+Figure-8 control flow: one `AddHU`, one `GSigHU(epsilon)`, one
+`TraceU(RL_0,...)`, exact-pair freshness, strict message freshness, modeled
+verification, honest attribution, and `tau=0`. It programs the disputed
+length-based `H1` policy and supplies a natural `TVf` completion; this is one
+coherent completion, not uniquely established frozen-target semantics.
 
 The official [HBGS repository](https://github.com/UoS-SCCS/HBGS) is pinned at
 commit `e13fe83cdc4a636dd8c72a37545090eef99812b7`, tree
 `2cb34c40bff268dcdae3a1179ff6168f35fd91a4`. It is a component/test
 implementation rather than a complete outer scheme. It defines no full
-`Join/GSig/GVf/Trace/Revoke` API, outer codec, revocation loop, arbitrary-
+`Join/GSig/GVf/Trace/TVf/Revoke` API, outer codec, revocation loop, arbitrary-
 length unary `H1`, SITH KAT, or mapping from its external 64-byte
 `message_digest` and 32-byte `nonce` buffers to paper `msg`, `str`, or `sid`.
 GitHub archive transport bytes differed between two acquisitions although the
 Git commit and tree agreed; no archive-byte identity claim is made.
+The source README also mentions a later TOPS endpoint. That endpoint was not
+assessed and is not covered by this finding.
 
 ## Reproduction
 
 Python 3 and its standard library are sufficient. From this directory, quick
-mode validates retained evidence without importing or running the attack
+mode validates retained evidence without importing or running the conditional
 model:
 
 ```bash
@@ -143,9 +155,11 @@ reviewed pre-run bytes. Those exact bytes subsequently ran once and emitted
 [`evidence/evidence.json`](evidence/evidence.json), SHA-256
 `f4b829edf9f822a8f44fbbf94108416a603571e7305d2e5bc1671e484995cfcd`.
 
-The independent result was one success in one trial. A separate validator
-passed 166/166 assertions, and a separate hostile result review found no
-blocker. The evidence reports ordinary original and transformed acceptance,
+The independent conditional-model result was one success in one trial. The
+retained-evidence validator passed 132/132 assertions. The 30 November 2026
+reassessment confirmed the conditional derivation but found that the exact-
+target and author-verifier gates were not met. The evidence reports modeled
+original and transformed acceptance,
 the Appendix-E.2 identity, exact retention of `stt`, `com`, and `pi_G`, honest
 tracing identity, final `TVf` acceptance, message and exact-pair freshness,
 and Figure-8 return one. It contains public fingerprints but no raw member or
@@ -187,8 +201,12 @@ private, deleted, embargoed, or unindexed material.
 
 ## Limitations
 
-- The result assumes the Appendix-E.2 one-/two-block formulas govern the two
-  relevant `sid` evaluations; it does not invent a general framing rule.
+- The frozen paper does not unambiguously establish that Appendix E.2 governs
+  outer `sid`; the model selects that one-/two-block dispatcher.
+- The pinned source has no complete outer `GSig/GVf/Trace/TVf` verifier, so
+  author-verifier acceptance is not established.
+- The model supplies a natural statement-bound `TVf` completion where the
+  frozen paragraph is underspecified.
 - The proof and credential systems are ideal hidden-key capabilities. The
   model uses an ideal domain-separated LowMC surrogate, ideal M-FORS values,
   and a typed fallback for other `H1` arities.
@@ -207,6 +225,7 @@ private, deleted, embargoed, or unindexed material.
   secret is recovered.
 - No equivalence between Appendix-B zero padding and Appendix-E.5 lifting is
   claimed.
+- The later TOPS endpoint was not assessed and receives no verdict.
 - The attack-history conclusion is date- and search-bounded.
 
 ## Repair direction
@@ -223,9 +242,10 @@ patch.
 ## Sources and provenance
 
 - Target paper: [IACR ePrint 2024/649](https://eprint.iacr.org/2024/649)
-- Venue DOI: [10.1145/3638763](https://doi.org/10.1145/3638763)
+- Later venue DOI (not assessed): [10.1145/3638763](https://doi.org/10.1145/3638763)
 - Official component source: [pinned HBGS commit](https://github.com/UoS-SCCS/HBGS/tree/e13fe83cdc4a636dd8c72a37545090eef99812b7)
-- Attack paper: [PDF](paper/attack.pdf) and [LaTeX source](paper/attack.tex)
+- Corrected paper [PDF](paper/attack.pdf) and [LaTeX source](paper/attack.tex)
+- Corrective notice: [`REASSESSMENT-2026-11-30.md`](REASSESSMENT-2026-11-30.md)
 - Public evidence: [`evidence/`](evidence/)
 - Reproducer provenance: [`reproducer/PROVENANCE.md`](reproducer/PROVENANCE.md)
 
@@ -234,6 +254,7 @@ hostile review and fresh-context independent reproduction, and drafted this
 package. The audit used the OpenAI model Daybreak Blue at the ultra reasoning
 level; OpenAI Codex generated and selected the title and the scheme-specific
 “Riddle Me Zero” wordplay. Independent human verification has not been
-performed; it is optional and not a publication requirement. The independent
-AI exact-byte publication review returned GO, and this release is classified
-as `VERIFIED_ATTACK`.
+performed; it is optional and not a publication requirement. A later targeted
+reassessment classified this release as a non-counted `CONDITIONAL_FINDING`.
+The PDF and `SHA256SUMS` were regenerated for the corrective release; the
+source and corrective notice state the package's current claim.

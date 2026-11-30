@@ -18,7 +18,7 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={D-James and the Giant Rank Defect: Practical Equivalent Signing-Key Recovery against q5/128},
+  pdftitle={D-James and the Giant Rank Defect: Conditional Equivalent Signing Recovery for an Unrestricted q5/128 Branch},
   pdfauthor={Martin Feussner}
 }
 \setlist{nosep,leftmargin=*}
@@ -26,8 +26,8 @@
 \setlength{\parskip}{0.25em}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{Equivalent signer against D-James q5/128}
-\fancyhead[R]{7 October 2026}
+\fancyhead[L]{Conditional equivalent signer for a D-James branch}
+\fancyhead[R]{Reassessed 30 November 2026}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -42,11 +42,11 @@
 \newcommand{\Gal}{\operatorname{Gal}}
 
 \title{\bfseries D-James and the Giant Rank Defect\\
-\large Practical Equivalent Signing-Key Recovery against q5/128}
+\large Conditional Equivalent Signing Recovery for an Unrestricted q5/128 Branch}
 \author{Martin Feussner\\
 \small Selmer Center, University of Bergen\\
 \small \texttt{martin.feussner@uib.no}}
-\date{7 October 2026}
+\date{Original release: 7 October 2026; reassessed: 30 November 2026}
 
 \begin{document}
 \maketitle
@@ -58,55 +58,73 @@ Target screening, attack-history searches, target-specific attack discovery,
 derivation, implementation, experiments, adversarial review, and the initial
 manuscript were produced in an AI-run audit by OpenAI Codex and purpose-built
 specialist AI agents.  OpenAI Codex generated and selected the paper title,
-including its scheme-specific wordplay.  Separately instructed agents reproduced the recovery
-and completed fresh-message signing on two independently generated keys in
-addition to the primary execution.  The technical, adversarial,
-independent-reproduction, final-history, and publication reviews passed; this
-report is classified \texttt{VERIFIED\_ATTACK}.}}
+including its scheme-specific wordplay.  Separately instructed agents
+reproduced the recovery and fresh-message signing.  An independent
+source-first reassessment dated 30 November 2026 superseded the original
+scheme-wide classification: this report is now a non-counted
+\texttt{CONDITIONAL\_FINDING} for the unrestricted-coordinate-map
+implementation branch, not a verified D-James v5-wide attack.}}
 \end{center}
 \vspace{0.7em}
 
+\noindent\fcolorbox{red!65!black}{red!4}{\parbox{0.94\textwidth}{
+\textbf{Post-publication reassessment (30 November 2026).}
+Version~5 gives two non-equivalent Dragon key-generation descriptions when
+$n_y=111>n=94$: unrestricted coordinate maps and a displayed family that
+factors all hash coordinates through one $Y\in\F_{5^{94}}$.  The two
+independently supported executed keys have public cross-slice rank 111 and
+therefore cannot belong to the displayed single-$Y$ family, whose rank is at
+most 94.  The present recovery also degenerates on exact single-$Y$ keys.
+The endpoint below is verified only for two observed full-size keys from the
+pinned unrestricted-map branch, with literal $k<d$ and the all-ones projected
+target, at the 73-equation paper level.  No v5-wide, all-key, serialized,
+shortened-interface, other-row, or later-revision claim is made.  This notice
+and the accompanying \texttt{REASSESSMENT-2026-11-30.md} control over broader
+language retained in historical evidence.}}
+\vspace{0.7em}
+
 \begin{abstract}
-We give a practical public-key-only equivalent signing-key recovery against
-the advertised q5/128 parameter row of D-James, IACR ePrint 2026/1650,
-version~5.  The public Dragon signature--hash tensor is an unknown-basis
-expansion of an $\F_5$-subcode of a two-dimensional generalized Gabidulin
-code over $\F_{5^{94}}$.  We specialize Vin\c{c}otte's published structural
-attack against Miranda to recover the hidden field expansion and projected
-output trace support.  We then use the public signature--signature block to
-decode the HFE coefficients as a dimension-three Gabidulin word with a
-rank-four error, recover the two-dimensional internal-perturbation plane,
-complete an equivalent projected HFE-IP map, and recover all Dragon linear
-maps.
+We give a practical public-key-only equivalent signing-key recovery for an
+explicit unrestricted-coordinate-map implementation branch at the q5/128
+dimensions of D-James, IACR ePrint 2026/1650, version~5.  For this branch, the
+public Dragon signature--hash tensor is an unknown-basis expansion of an
+$\F_5$-subcode of a two-dimensional generalized Gabidulin code over
+$\F_{5^{94}}$.  We specialize Vin\c{c}otte's published structural attack
+against Miranda to recover the hidden field expansion and projected output
+trace support.  We then use the public signature--signature block to decode
+the HFE coefficients as a dimension-three Gabidulin word with a rank-four
+error, recover the two-dimensional internal-perturbation plane, complete an
+equivalent projected HFE-IP map, and recover the Dragon linear maps.
 
 The attack uses only public coefficients.  On a sanitized full-parameter
-public key, independent recovery took 97.62 seconds and 192.25 MB.  Completing
-the equivalent key and signing took 6 minutes 27.45 seconds and 104,960 KiB
-peak RSS.  The recovered signer produced a nonzero 94-symbol signature that
-satisfies all 73 original public equations for a fresh message and the
-paper's all-ones public target.  Direct public evaluation rejected the same
-signature for every one of 256 salts of a changed message.  The attack makes
-no signing queries and does not recover or use the nominal secret key.
+unrestricted-branch key, independent recovery took 97.62 seconds and
+192.25 MB.  Completing the equivalent key and signing took 6 minutes 27.45
+seconds and 104,960 KiB peak RSS.  The recovered signer produced a nonzero
+94-symbol signature satisfying all 73 original public equations for a fresh
+message and the paper's all-ones public target.  Direct public evaluation
+rejected the same signature for every one of 256 salts of a changed message.
+The attack makes no signing queries and does not recover the nominal secret.
 
 No current version-5 implementation is available, and the paper leaves its
-hash, salt, field, and wire formats unspecified.  Our full coefficient
-instance uses the exact q5 algebra and distribution stated in version~5,
-generated by a pinned detailed implementation that predates the nonzero
-right-hand side.  We instantiate the new right-hand side with the paper's
-all-ones example and use the pinned implementation's SHAKE256 transcript for
-the fresh-message demonstration.  Equivalent-key recovery signs arbitrary
-public hash vectors and is independent of those byte-level choices.  The
-result was AI-discovered and independently AI-reproduced, including two
-additional freshly generated public keys, and passed the project's technical,
-history, and publication-review gates.
+hash, salt, field, wire formats, and complete coefficient distribution
+unspecified.  It also presents the unrestricted maps as equivalent to a
+displayed single-$Y$ construction even though the two families differ for
+$111>94$.  The pinned detailed pre-v5 implementation selects unrestricted
+maps; it is evidence for that branch, not normative authority for v5.  We use
+literal $k<d$, instantiate the nonzero right-hand side with the paper's
+all-ones example, and use the pinned SHAKE256 transcript for the fresh-message
+demonstration.  The reassessment independently supports two observed keys.
+It does not establish an endpoint for the displayed single-$Y$ family, a
+serialized or shortened verifier, an all-key theorem, or a v5-wide break.
 \end{abstract}
 
 \noindent\fcolorbox{black!45}{black!4}{\parbox{0.94\textwidth}{
-\textbf{Result status.} Practical full-parameter design attack: public-key-only
-equivalent signing-key recovery and fresh signing for D-James q5/128.  The
-component Gabidulin-recovery techniques are published work and are credited
-below.  The exact-target identification, completion, and application were not
-located previously.  The result is classified \texttt{VERIFIED\_ATTACK}.}}
+\textbf{Corrected result status.} Non-counted conditional finding: practical
+public-key-only equivalent signing recovery for two observed full-parameter
+keys from the pinned unrestricted-coordinate-map branch.  Both keys have
+cross-slice rank 111 and are outside v5's displayed factor-through-single-$Y$
+family.  No endpoint is shown for that family, so this is not classified
+\texttt{VERIFIED\_ATTACK} and is not a D-James v5-wide result.}}
 
 \section{Introduction}
 
@@ -118,26 +136,27 @@ Version~5 changes verification from a homogeneous equation to a fixed public
 nonzero right-hand side, blocking the zero-signature forgery that affects the
 earlier homogeneous formulation.
 
-The same Dragon terms reveal a different structural weakness.  After the
-hidden output map and minus projection, every public hash slice is a base-field
-expansion of a word in a small generalized Gabidulin code.  D-James publishes
-only a random $\F_q$-subcode, but recent work on matrix-Gabidulin masking shows
-how to recover the hidden extension-field structure.  Le attacks Enhanced
-Gabidulin Matrix Codes~\cite{le}; Vin\c{c}otte develops a particularly direct
-recovery for the Miranda signature scheme~\cite{vincotte}.  Random
-$\F_q$-subcodes and their residual invariants were also studied by Metouk\'e
-et al.~\cite{metouke}.
+In the unrestricted-coordinate branch, the same Dragon terms reveal a
+different structural weakness.  After the hidden output map and minus
+projection, every public hash slice is a base-field expansion of a word in a
+small generalized Gabidulin code.  The branch publishes a random
+$\F_q$-subcode, and recent work on matrix-Gabidulin masking shows how to
+recover the hidden extension-field structure.  Le attacks Enhanced Gabidulin
+Matrix Codes~\cite{le}; Vin\c{c}otte develops a particularly direct recovery
+for the Miranda signature scheme~\cite{vincotte}.  Random $\F_q$-subcodes and
+their residual invariants were also studied by Metouk\'e et al.~\cite{metouke}.
 
-Our contribution is to identify D-James's public Dragon tensor as an instance
-of this hidden-code problem and to carry the recovery through every remaining
-public block to a practical signer.  The cross tensor recovers the field basis
-and output trace support but does not itself expose an HFE inverse.  The public
-signature--signature block supplies the missing information.  After
-polarization, its HFE component is a sparse linearized polynomial and its
-internal-perturbation component is a low-rank error.  Rank-metric decoding and
-base-field linear algebra recover an equivalent central map, including the IP
-plane and all projected coefficients.  The resulting object signs fresh
-digests against the fixed nonzero target.
+Our contribution is to identify the unrestricted-map implementation branch's
+public Dragon tensor as an instance of this hidden-code problem and to carry
+the recovery through every remaining public block to a practical signer.  The
+cross tensor recovers the field basis and output trace support but does not
+itself expose an HFE inverse.  The public signature--signature block supplies
+the missing information.  After polarization, its HFE component is a sparse
+linearized polynomial and its internal-perturbation component is a low-rank
+error.  Rank-metric decoding and base-field linear algebra recover an
+equivalent central map, including the IP plane and all projected coefficients.
+For two observed branch keys, the resulting object signs fresh digests against
+the fixed nonzero target.
 
 Our concrete contributions are:
 \begin{itemize}
@@ -147,8 +166,9 @@ Our concrete contributions are:
   generic Macaulay matrix and recovers the full field basis at $n=94$;
   \item a public rank-metric decoder for the q5 HFE coefficients and
   rank-four IP residual, followed by equivalent IP and Dragon completion;
-  \item a full q5/128 execution producing a fresh accepted signature with zero
-  signing queries, plus public-only and changed-message controls; and
+  \item full-size unrestricted-branch executions producing fresh signatures
+  accepted by all 73 paper equations with zero signing queries, plus
+  public-only and changed-message controls; and
   \item a sanitized reproducer whose attacker inputs contain no deterministic
   key-generation seed or secret-derived validation data.
 \end{itemize}
@@ -170,8 +190,9 @@ attack on Miranda~\cite{vincotte}, which builds on Le's EGMC
 cryptanalysis~\cite{le}; we claim no novelty for those primitives.  We also
 claim no novelty for Gabidulin decoding, trace-adjoint representations, or
 low-rank internal-perturbation analysis.  The result here is their
-exact-target identification and composition into a public-only equivalent
-signer for D-James.
+identification and composition into a public-only equivalent signer for the
+explicit unrestricted-coordinate implementation branch at the D-James
+q5/128 dimensions.
 
 \section{Exact target and scope}
 
@@ -183,7 +204,7 @@ The target is D-James in ePrint 2026/1650, version~5, dated 24 September
 \small\ttfamily
 3cf3347c43d37a2b9189d3ab20c44ec12541bd945193c5604efc439224b46f58.
 \end{center}
-The affected advertised row is
+The studied advertised row has dimensions
 \[
  (q,n,m,a,n_y,r,D)=(5,94,73,21,111,2,6),
 \]
@@ -191,7 +212,8 @@ with HFE monomials $X^2$ and $X^6=X^{q+1}$.  Here $a=n-m$ is the number
 of minus coordinates, $n_y$ is the number of public hash coordinates, $r$ is
 the number of internal-perturbation forms, and $D$ is the central degree.
 The paper assigns this row 128-bit classical security and a 219-bit fast
-signature.
+signature.  As explained below, version~5 does not uniquely determine which
+of two non-equivalent Dragon map families generates a key at these dimensions.
 
 Let $P:\F_5^n\times\F_5^{n_y}\to\F_5^m$ be the public quadratic/bilinear
 map.  Version~5 verification accepts a signature vector $a$ and public hash
@@ -202,6 +224,28 @@ vector $y$ exactly when
 where $c$ is a fixed public nonzero parameter.  The paper gives the all-ones
 vector as its concrete example.  Our execution uses $c=\boldsymbol{1}_m$.
 
+\subsection{Two non-equivalent Dragon map families}
+
+Version~5 first compresses $y\in\F_5^{111}$ to a single
+$Y\in\F_{5^{94}}$ and displays Dragon terms formed from that $Y$.  This
+defines a factor-through-single-$Y$ family.  Elsewhere it calls arbitrary
+coordinate maps $L_0,L_1:\F_5^{111}\to\F_{5^{94}}$ an equivalent
+description.  They are not equivalent when $111>94$.
+
+For a single-$Y$ key, the 111 public signature/hash cross slices factor
+through a fixed $111\times94$ compression matrix and consequently span a
+space of rank at most 94 over $\F_5$.  Exact elimination gives cross-slice
+rank 111 for both independently supported executed keys.  They therefore
+belong to the unrestricted-coordinate family and cannot belong to the
+displayed single-$Y$ family.
+
+This separation also matters to the attack.  On an exact single-$Y$ key, the
+selected pencil matrices factor through the same compression.  The maximal
+minors either vanish or become scalar multiples, so the independent
+resultant equations used below collapse.  This shows that the present path
+does not transfer; it is not a security or impossibility proof for the
+single-$Y$ family.
+
 \subsection{Available source boundary}
 
 The paper-linked C/C++ repository was unavailable during the audit.  The
@@ -211,18 +255,21 @@ latter to commit
 \begin{center}
 \small\ttfamily 4328ab366c066554094033297eb1ef3ec8b21c6f.
 \end{center}
-It supplies a concrete q5 key generator whose coefficient distribution agrees
-with the literal version-5 algebra: the two table-listed HFE monomials,
-bilinear IP degree strictly below $q^d$ (hence $k<d$), two IP forms, Dragon
-maps $L_0,L_1$, random secret input/output maps, and the 21-coordinate minus
-projection.  We replace only the public right-hand side with the all-ones
-example.
+It supplies a concrete q5 key generator selecting unrestricted coordinate
+maps, the two table-listed HFE monomials, bilinear IP degree strictly below
+$q^d$ (hence $k<d$), two IP forms, random secret input/output maps, and the
+21-coordinate minus projection.  We replace only its public right-hand side
+with the all-ones example.  Version~5 states no complete coefficient-sampling
+distribution, and the pinned pre-v5 implementation cannot resolve the
+paper's conflict between unrestricted maps and the single-$Y$ formula.
 
 The pinned implementation's field polynomial, SHAKE256 hash-to-field map,
 256-salt domain, root order, and encoding are implementation choices because
 version~5 does not specify them.  Our algebraic recovery uses none of these
 choices except the public coefficient representation.  The final transcript
-uses the pinned SHAKE256 mapping to demonstrate a concrete fresh message.
+uses the pinned SHAKE256 mapping to demonstrate a concrete fresh message at
+the paper-equation level; no complete serialized or shortened v5 verifier is
+available.
 
 \subsection{Adversarial input hygiene}
 
@@ -243,6 +290,10 @@ provenance.  Secret-derived benchmark fixtures are not part of the attack or
 public reproducer.
 
 \section{The Dragon tensor is a hidden Gabidulin subcode}
+
+This section analyzes the unrestricted-coordinate branch selected by the
+pinned implementation.  Its 111 coordinate maps are not constrained to
+factor through the single $Y$ of the conflicting displayed v5 formula.
 
 Set $\K=\F_{q^n}$ and choose an unknown $\F_q$-basis
 $\sigma=(\sigma_1,\ldots,\sigma_n)$ so that
@@ -442,10 +493,11 @@ $\boldsymbol{1}_{73}$.  Reusing the same vector for the changed message
 fails for every salt in the pinned 256-salt domain.
 
 \begin{theorem}
-For the executed D-James q5/128 public key, the recovered public data form an
-equivalent signing witness: they reconstruct the entire projected public map
-and produce a fresh nonzero signature accepted by the ordinary public
-verification equations for the fixed all-ones target.
+For each of the two independently supported executed q5/128 public keys from
+the unrestricted-coordinate branch, the recovered public data form an
+equivalent signing witness: they reconstruct the projected public map and
+produce a fresh nonzero signature accepted by all 73 paper-level public
+equations for the fixed all-ones target.
 \end{theorem}
 
 \section{Implementation and measurements}
@@ -474,8 +526,9 @@ certificate; fresh signature & 386.92 CPU s; 6:27.45 wall\\
 Post-recovery peak RSS & --- & 104,960 KiB\\
 Dependency-free public verification & 73/73 fresh equations; 0/256 changed
 salts & 0.52 s, 37,376 KiB\\
-Fresh-key executions & 2/2 additional keys; 73/73 fresh equations and 0/256
-changed salts in each trial & 98--99 s recovery plus 391--392 s signing\\
+Historical fresh-key records & Original package reported 2/2 additional keys;
+reassessment supports two observed keys total & 98--99 s recovery plus
+391--392 s signing in the historical records\\
 \bottomrule
 \end{tabular}
 \caption{Primary q5/128 measurements.}
@@ -499,58 +552,46 @@ determinant from the sanitized JSON and loaded no prior determinant,
 resultant, field modulus, recovered basis, output trace support, key seed, or
 secret fixture.
 
-\paragraph{Fresh-key reproduction.}
-Two additional full executions started from independently generated,
-sanitized public keys and imported no primary-key basis or recovery
-checkpoint.  Trial~A used the public-input digest
-\begin{center}
-\small\ttfamily
-68a358ce0c20fbe7788319d379a6038f79421875a6c690837ccb771aef168401.
-\end{center}
-Its clean recovery took 98.329 seconds and 224.28 MB.  Completion and signing
-took 391.33 CPU seconds (391.871 seconds wall), found salt~0 after 14 root
-attempts, and produced a nonzero signature accepted by all 73 equations.  An
-independent direct verifier recomputed all 512 hash vectors and found no
-accepting changed-message salt out of 256.
-
-Trial~B used the public-input digest
-\begin{center}
-\small\ttfamily
-96810a4a5548a6a04aa8e176df12b51e137a6588e475293c5a8d68080ea1da47.
-\end{center}
-Its three determinant interpolations took 19.55, 19.56, and 19.65 seconds;
-the resultant stage took 39.37 seconds with 217,088 KiB peak RSS.  Completion
-and signing took 390.80 CPU seconds (391.36 seconds wall), found salt~2 after
-63 root attempts, and again gave 73/73 acceptance with zero accepting
-changed-message salts out of 256.  The accompanying
-\texttt{fresh-key-evidence.json} pins the full public-input, recovered-basis,
-attack-transcript, forgery, and verification hashes for both trials.
-
-Together with the primary execution, all three tested keys succeeded.  This
-small sample demonstrates transfer across independently generated keys; it
-does not support a precise statistical success-rate estimate.
+\paragraph{Historical fresh-key records and reassessed count.}
+The original release reported a primary execution plus two additional
+fresh-key executions, with details and hashes retained in
+\path{fresh-key-evidence.json}.  The 30 November 2026 reassessment did not
+treat that historical \texttt{3/3} summary as three independently supported
+raw trials because the frozen public package does not contain all raw public
+inputs.  It independently supports two full-size unrestricted-branch
+executions: the frozen key and one newly generated key.  Both completed public
+recovery and equivalent signing, obtained 73/73 paper-equation acceptance,
+and found zero accepting changed-message salts out of 256.  The current claim
+is two observed keys, not a success-rate estimate or an all-key theorem.
 
 \section{Limitations and claim boundary}
 
+\paragraph{Map family and coefficient distribution.}
+The executed keys use unrestricted coordinate maps and have cross-slice rank
+111.  They are not keys from v5's displayed factor-through-single-$Y$ family,
+whose rank is at most 94, and the present recovery degenerates on that family.
+No endpoint is shown for it.  Version~5 does not select between the two map
+descriptions or state a complete coefficient distribution.  The pinned
+pre-v5 generator is therefore a branch-defining condition, not a conforming
+v5 distribution.
+
 \paragraph{Version and wire format.}
-No conforming version-5 implementation was available.  We claim the literal
-paper algebra and its q5/128 coefficient distribution, not conformance to an
-unpublished byte format.  The attack reconstructs an equivalent signer for
-arbitrary public hash vectors; a future conforming implementation can supply
-its own hash vector to the same recovered map.
+No conforming version-5 implementation was available.  The verified endpoint
+is all-73-equation acceptance for the attacked branch, not conformance to an
+unpublished byte format.  No complete serialized v5 verifier or 163-bit
+shortened interface is defined or demonstrated.
 
 \paragraph{IP range.}
 Version~5 says that the bilinear IP polynomial has degree strictly less than
 $q^d$, giving $k<d$ and matching the executed instance.  An older author
 notebook uses $k\le d$.  We do not include that alternate branch in the
-full-parameter claim.
+claim; it is also toy-sized and uses the obsolete zero target.
 
 \paragraph{Other parameter rows.}
-The q5/256 row has the same two-variable parent structure at a larger
-extension degree, but we did not need to execute it to break an advertised
-security row.  The q2 and q4 rows have parent dimension three and require a
-multivariate recovery beyond this bivariate implementation.  The q13 and q23
-rows were not measured.  We claim only q5/128.
+The q5/256 row was not executed.  The q2 and q4 rows have parent dimension
+three and require a multivariate recovery beyond this bivariate
+implementation; q13 and q23 were not measured.  No claim is made for another
+row or a later revision.
 
 \paragraph{Equivalent rather than nominal key.}
 Frobenius and scalar equivalences and the output kernel mean that the recovered
@@ -559,26 +600,34 @@ not reduce impact: the recovered object reconstructs the public map and signs
 new digests.
 
 \paragraph{Multi-key evidence.}
-The primary deterministic execution and two independently generated fresh-key
-executions all succeeded.  Generality follows from the algebraic derivation;
-the observed empirical count is only three successes in three executions, and
-we do not infer a larger statistical success rate from that sample.
+The reassessment independently supports two observed unrestricted-branch
+keys.  This is neither an all-key theorem nor a statistical success-rate
+estimate.  The original package's \texttt{3/3} summary remains historical
+evidence but is not the current evidentiary count.
 
 \section{Conclusion}
 
-D-James's Dragon terms expose a small hidden generalized Gabidulin parent.
-Published matrix-code recovery techniques reveal its field expansion and
-output trace support; the public HFE-IP block can then be decoded and completed
-to an equivalent central map.  The complete public-only attack breaks the
-advertised q5/128 row in minutes and produces a fresh signature against the
-fixed nonzero target.  The nonzero right-hand side prevents the earlier zero
-forgery but does not protect the structural signing trapdoor.
+For the pinned unrestricted-coordinate implementation branch, D-James's
+Dragon terms expose a small hidden generalized Gabidulin parent.  Published
+matrix-code recovery techniques reveal its field expansion and output trace
+support; the public HFE-IP block can then be decoded and completed to an
+equivalent central map.  On two observed full-size branch keys, the
+public-only attack runs in minutes and produces fresh nonzero signatures
+accepted by all 73 public equations for the fixed nonzero target.
+
+This does not establish a D-James v5-wide break.  Both keys are excluded from
+v5's displayed single-$Y$ family by rank, the current recovery degenerates on
+that family, and v5 does not resolve its conflicting map descriptions.  The
+correct classification is a non-counted conditional finding pending an
+authoritative selection of the unrestricted family or a qualifying endpoint
+for the single-$Y$ family.
 
 \paragraph{AI disclosure.}
 Target analysis, history search, derivation, implementation, adversarial
-review, documentation, and independent reproduction were AI-assisted.
-Independent AI reproduction is recorded as such. The result is classified
-\texttt{VERIFIED\_ATTACK} under the project's recorded review gates.
+review, documentation, independent reproduction, and reassessment were
+AI-assisted.  Independent AI reproduction is recorded as such.  Following
+the 30 November 2026 reassessment, the result is classified as a non-counted
+\texttt{CONDITIONAL\_FINDING}, not \texttt{VERIFIED\_ATTACK}.
 
 \section*{Acknowledgements}
 

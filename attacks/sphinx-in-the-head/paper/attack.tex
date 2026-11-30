@@ -18,9 +18,9 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={Riddle Me Zero: A One-Query Fresh-Message Forgery against Sphinx-in-the-Head},
+  pdftitle={Riddle Me Zero: A Conditional E.2-Policy Figure-8 Retargeting Finding for Sphinx-in-the-Head},
   pdfauthor={Martin Feussner},
-  pdfsubject={Cryptanalytic audit report for IACR ePrint 2024/649},
+  pdfsubject={Conditional specification finding for frozen IACR ePrint 2024/649},
   pdfkeywords={group signatures, non-frameability, zero extension, Davies--Meyer, LowMC}
 }
 \setlist{nosep,leftmargin=*}
@@ -31,7 +31,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{Riddle Me Zero}
-\fancyhead[R]{24 October 2026}
+\fancyhead[R]{Reassessed 30 November 2026}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -49,11 +49,12 @@
 \newcommand{\TVf}{\mathsf{TVf}}
 
 \title{\bfseries Riddle Me Zero:\\
-A One-Query Fresh-Message Forgery against Sphinx-in-the-Head}
+A Conditional E.2-Policy Figure-8 Retargeting Finding\\
+for Sphinx-in-the-Head}
 \author{Martin Feussner\\
 \small Selmer Center, University of Bergen\\
 \small \texttt{martin.feussner@uib.no}}
-\date{24 October 2026}
+\date{24 October 2026; corrected 30 November 2026}
 
 \begin{document}
 \maketitle
@@ -69,36 +70,45 @@ A separate AI paper/profile review, hostile adversarial review, fresh-context
 independent reproduction, and final exact-target attack-history recheck
 passed. The exact public package was independently reviewed before release.
 Independent human verification has not been performed. It is optional, and
-there is no human-verification requirement.}}
+there is no human-verification requirement. A targeted reassessment completed
+on 30 November 2026 supersedes the earlier attack classification: the result
+is now a non-counted \texttt{CONDITIONAL\_FINDING}.}}
+
+\medskip
+\noindent\fcolorbox{red!65!black}{red!5}{\parbox{0.94\textwidth}{
+\textbf{Corrective reassessment (30 November 2026).}
+The retained derivation proves a conditional E.2-policy result. The frozen
+paper does not unambiguously specify that Appendix~E.2's fixed-arity formulas
+govern outer $H_1$; the pinned source implements no outer $\sid$ or complete
+group-signature verifier; author-verifier acceptance is not established; and
+the later TOPS endpoint was not assessed. This paper must not be cited as an
+unconditional verified attack against Sphinx-in-the-Head.}}
 
 \begin{abstract}
-We analyze the current official 66-page version of
+We analyze the frozen 66-page version of
 \emph{Sphinx-in-the-Head: Group Signatures from Symmetric Primitives}, IACR
-ePrint 2024/649, frozen by SHA-256. The construction computes
+ePrint 2024/649. The construction computes
 $\sid=\Hone(\msg\mathbin\Vert\strr)$ and places $\sid$, rather than the two raw
-operands, in its printed group-proof statement. At the frozen TEST2 profile,
-Appendix~E.2 gives one- and two-block formulas satisfying
-$\Hone(u)=\Hone(u\mathbin\Vert0^{255})$. After one honest signing query on the
-empty bit string returns
-$\Sigma_0=(u,\stt,\com,\pi_G)$, an adversary outputs the fresh 255-bit message
-$u$ with $\Sigma^*=(0^{255},\stt,\com,\pi_G)$. Both pairs induce the same
-$\sid$. Ordinary typed-paper $\GVf$ accepts, and a permitted tracing query
-supplies a proof that $\TVf$ accepts for the honest member at epoch zero. This
-wins the paper's Figure-8 non-frameability game and is also a one-query
-adaptive fresh-message forgery.
+operands, in its printed group-proof statement. Appendix~E.2 gives fixed-arity
+formulas satisfying
+$\mathsf{hash}_{1a}(u,0^{255})=\mathsf{hash}_1(u)$. If outer $H_1$ selects those
+formulas for the relevant one- and two-block inputs, then one honest signature
+on the empty bit string can be retargeted to a fresh 255-bit message without
+changing the printed $\pi_G$ public statement. Under the natural
+statement-bound completion of $\TVf$, this wins the paper's Figure-8
+non-frameability game at epoch zero.
 
 A prospectively sealed, independently written standard-library model executed
-the complete typed $\GSig/\GVf/\Trace/\TVf$ flow at
+one selected typed $\GSig/\GVf/\Trace/\TVf$ completion at
 $(n,q,h,d,k,NR,NU)=(255,1024,1,16,70,1120,70)$. One independent trial
 succeeded in 0.01501373597420752 seconds with 21,504~KiB peak
-\texttt{RUSAGE\_SELF} and one worker; all eight controls rejected. This is a
-deterministic algebraic transformation, so the single trial is not a
-statistical success-rate estimate. The proof systems, credential service,
-LowMC, M-FORS, and MPC-in-the-Head components are idealized. The official
-HBGS repository is component-only and defines no outer message/randomizer
-mapping, codec, full verifier, or relevant known-answer test. We therefore
-make no author-byte, source-verifier, deployed-verifier, real-primitive, or
-secret-recovery claim.
+\texttt{RUSAGE\_SELF} and one worker; all eight controls rejected. The model
+programs the disputed length dispatcher and uses idealized proof, credential,
+LowMC, M-FORS, and MPC-in-the-Head components. The official HBGS repository is
+component-only and defines no outer message/randomizer mapping, codec, full
+verifier, or relevant known-answer test. The exact frozen endpoint therefore
+supports a conditional specification finding, not an instantiated or counted
+attack.
 \end{abstract}
 
 \section{Introduction}
@@ -117,22 +127,23 @@ alias: feed-forward XOR with $0^n$ changes nothing. The signature randomizer
 is public, so a signature on the empty message supplies exactly the block
 needed to move those same $n$ bits from the randomizer field into the message
 field. Replacing the randomizer by zero then preserves $\sid$ and the complete
-printed proof statement.
+printed proof statement only if those fixed-arity formulas govern outer
+$\sid$.
 
-This paper makes four contributions. First, it derives the zero-extension
-identity directly from the target formulas. Second, it completes the formal
+This paper retains four technical contributions. First, it derives the
+zero-extension identity directly from the target formulas. Second, it completes the formal
 Figure-8 transcript, including the tracing query, exact-pair freshness,
 $\tau=0$, and honest-member attribution. Third, it reports primary and
 fresh-context independent full-dimension typed-paper executions, together
 with public-only, mutation, revocation, and domain-separation controls.
-Fourth, it states a strict source and implementation boundary: the result is
-about the complete typed paper model, not an unprovided outer codec or a
-deployed binary.
+Fourth, it states the corrected boundary: the transcript holds only for a
+selected E.2 outer-$H_1$ policy and natural $\TVf$ completion, not for uniquely
+established frozen-target semantics, an author verifier, or a deployed binary.
 
 We claim no novelty for Davies--Meyer hashing, zero-extension observations,
 fixed-point analysis, or message-randomizer retargeting in general. The
-contribution is their concrete application to the printed
-Sphinx-in-the-Head construction and its complete non-frameability endpoint.
+contribution is their conditional application to the frozen paper's printed
+relations and Figure-8 endpoint.
 
 \section{Target, profile, and claimed security}
 
@@ -179,12 +190,14 @@ commit e13fe83cdc4a636dd8c72a37545090eef99812b7\\
 tree 2cb34c40bff268dcdae3a1179ff6168f35fd91a4.
 \end{center}
 It is a component/test implementation~\cite{hbgs}. It exposes neither complete
-outer $\mathsf{Join}$, $\GSig$, $\GVf$, $\Trace$, and $\mathsf{Revoke}$
+outer $\mathsf{Join}$, $\GSig$, $\GVf$, $\Trace$, $\TVf$, and $\mathsf{Revoke}$
 interfaces nor a mapping from
 its 64-byte \texttt{message\_digest} and 32-byte \texttt{nonce} buffers to
 paper $\msg$, $\strr$, or $\sid$. It also supplies no complete outer codec,
 arbitrary-length unary $\Hone$ dispatcher, SITH known-answer test, or full
 verifier relevant to this transformation.
+The source README mentions a later TOPS endpoint. That endpoint was not
+assessed, and no semantics or impact claim is transferred to it here.
 
 \section{The typed paper construction}
 
@@ -220,9 +233,11 @@ issues $\pi_t$ for the public tracing tuple
 (\mathit{id}_u,\mathit{gid},\stt,\sid).
 \label{eq:tracestatement}
 \end{equation}
-The tracing verifier $\TVf$ evaluates that relation for its supplied message
-and signature. Thus all four ordinary algorithms share the same typed $\sid$
-boundary.
+The frozen $\TVf$ paragraph says to verify $\pi_t$ but does not spell out
+parsing the signature, recomputing $\sid$ and $\mathit{gid}$, or constructing
+the displayed statement. The model uses the natural stronger completion that
+does all three. This is a selected specification completion, not author-
+verifier evidence.
 
 \section{The zero-extension identity}
 
@@ -251,7 +266,7 @@ zero feed-forward case of the printed Davies--Meyer-style formulas. Nor do we
 infer an unspecified framing rule for four or more blocks. The result needs
 only the exact one- and two-block cases at $n=255$.
 
-\section{One-query fresh-message transformation}
+\section{Conditional one-query retargeting transformation}
 
 Let $\epsilon$ denote the unique zero-bit string. The adversary performs:
 \begin{enumerate}
@@ -279,14 +294,14 @@ No secret is recovered. The transformation reads the public randomizer $u$
 and moves it across the unframed concatenation boundary while retaining the
 other three signature fields exactly.
 
-\section{Correctness and formal consequence}
+\section{Conditional formal consequence}
 
-\begin{theorem}\label{thm:forgery}
-Assume that Appendix~E.2's one- and two-block formulas instantiate the two
-relevant $\sid$ evaluations in the frozen typed paper profile. From one honest
-signature on $\epsilon$, the transformation above produces a signature
-accepted on a fresh 255-bit message and wins Figure~8 at $\tau=0$. Ordinary
-tracing and $\TVf$ attribute the output to the honest member.
+\begin{theorem}[Conditional Figure-8 consequence]\label{thm:forgery}
+Assume that outer $\Hone$ selects Appendix~E.2's one- and two-block formulas
+for the two relevant $\sid$ evaluations and that $\TVf$ uses the natural
+statement-bound completion described above. From one honest signature on
+$\epsilon$, the transformation produces a fresh-message transcript that wins
+Figure~8 at $\tau=0$ and attributes the output to the honest member.
 \end{theorem}
 
 \begin{proof}
@@ -294,11 +309,11 @@ Equations~\eqref{eq:sid0} and~\eqref{eq:sidstar} give $\sid_*=\sid_0$.
 The root public key and $\mathit{gid}$ are global, while $\stt$, $\com$, and
 $\pi_G$ are copied. Therefore every component of the printed public statement
 in Equation~\eqref{eq:groupstatement} is unchanged. The empty list $RL_0$
-contains no tracing key, so ordinary $\GVf(\msg^*,\Sigma^*,RL_0)$ reaches the
-same proof verification and accepts.
+contains no tracing key, so under the stated outer-$H_1$ premise
+$\GVf(\msg^*,\Sigma^*,RL_0)$ reaches the same proof verification and accepts.
 
-The $\mathsf{TraceU}$ oracle first applies this ordinary verification and then
-ordinary $\Trace$. Since the preserved $\stt$ still equals
+The $\mathsf{TraceU}$ oracle first applies this conditional verification and
+then $\Trace$. Since the preserved $\stt$ still equals
 $F(\mathit{tk}_h,\sid_*)$, tracing finds the honest identity. Its proof
 $\pi_t^*$ authenticates the same tuple in Equation~\eqref{eq:tracestatement},
 so the final $\TVf$ call accepts for that honest member.
@@ -318,21 +333,22 @@ $(\msg,\Sigma)$ pairs would define a different game from the printed one.
 
 \section{Complexity and conditions}
 
-The attack makes one honest signing query and one permitted tracing query. Its
-own transformation copies three public fields and replaces the allocation of
-255 public bits between $\msg$ and $\strr$; it requires no search, guessing,
+The conditional transformation makes one honest signing query and one
+permitted tracing query. It copies three public fields and replaces the
+allocation of 255 public bits between $\msg$ and $\strr$; it requires no search, guessing,
 secret information, credential fabrication, or proof fabrication. Algebraic
 success is independent of the value of $u$. In particular, the probability
 that $u=0^{255}$ creates no failure event because typed length still makes the
 forged message fresh.
 
 The condition is specification-level: the Appendix-E.2 one-/two-block cases
-must govern the $\sid$ calls exactly as stated. A separately specified,
-injective framing of the two operands would block this route, but no such
-framing is present in the printed $\Hone(\msg\Vert\strr)$ expression or
-proof statement.
+must govern the outer $\sid$ calls exactly as stated. The frozen paper offers
+evidence for this reading through its single abstract $H_1$ and Section~5
+cross-reference, but E.2 is implementation-scoped and M-FORS-titled, and no
+role-independent dispatcher is specified. An injective framing would block
+this route. The frozen bytes do not uniquely decide between these semantics.
 
-\section{Full-profile reproduction}
+\section{Conditional-model reproduction}
 
 Two independently developed source-independent typed models reached the same
 endpoint. The corrected primary run used one trial and one worker, passed all
@@ -365,14 +381,15 @@ and its retained 7,526-byte evidence JSON has SHA-256
 \small\ttfamily
 f4b829edf9f822a8f44fbbf94108416a603571e7305d2e5bc1671e484995cfcd.
 \end{center}
-The evidence validator passed 166 of 166 assertions, and a separate hostile
-result review found no blocker. The public program retains its historical
-``prospectively sealed, not executed'' header so that its bytes remain exact;
+The retained-evidence validator passed 132 of 132 assertions. A later targeted
+reassessment confirmed the conditional transcript but found that the exact-
+target and author-verifier gates were not met. The public program retains its
+historical ``prospectively sealed, not executed'' header so that its bytes remain exact;
 the sealed run and code/evidence hash binding establish that those same bytes
 were subsequently executed once.
 
 The independent run reports one signing query on $\epsilon$, one tracing
-query with $RL_0$, ordinary original and transformed acceptance, honest
+query with $RL_0$, modeled original and transformed acceptance, honest
 tracing identity, final $\TVf$ acceptance, strict message freshness, and
 Figure-8 return one. Both evaluated top trees used 70 real roots, 58 zero
 leaves, height 7, and no Appendix-E.5 node lift. The observed $u$ was nonzero;
@@ -400,8 +417,10 @@ serialization and \texttt{fsync}; it is not a whole-process benchmark.
 
 \section{Evidence and implementation boundary}
 
-The independent program evaluates the exact paper types, ordinary algorithm
-flow, TEST2 dimensions, Figure-8 predicates, and Algorithm-2 top-tree shape.
+The independent program evaluates selected paper types and algorithm flow,
+TEST2 dimensions, Figure-8 predicates, and Algorithm-2 top-tree shape. It
+programs the disputed one-/two-/three-block dispatcher and uses a nonnormative
+fallback for other $H_1$ input shapes.
 To avoid vacuous public forgeries inside the model, credential issuance and
 the two proof systems are stateful, hidden-key ideal capabilities. They verify
 the printed witness relations before issuing statement-bound tags. Public
@@ -412,7 +431,7 @@ LowMC, ideal M-FORS base values and credential-chain signatures, and a typed
 fallback for $\Hone$ input shapes outside the printed one-, two-, and
 three-block cases. It does not execute real LowMC, M-FORS, F-SPHINCS+, KKW,
 Picnic, MPC-in-the-Head, Fiat--Shamir/NIZK, serialization, or parsing. The
-attack equality itself uses only the exact one-/two-block formulas.
+conditional equality itself uses only the exact one-/two-block formulas.
 
 The official source commit and tree were stable, although GitHub archive
 transport bytes differed between two acquisitions. That is retained as an
@@ -424,8 +443,9 @@ buffers.
 
 The evidence records are consistent with one authorized invocation, but the
 absence of another artifact is not an operating-system audit of all historical
-execution. These provenance limits do not affect the algebraic identity; they
-bound the empirical claim.
+execution. These provenance limits do not affect the algebraic identity;
+together with the missing normative dispatcher and verifier, they bound the
+result to a conditional specification finding.
 
 \section{Related work and attack history}
 
@@ -435,8 +455,8 @@ work studies fixed-message-length requirements for symmetric-key accumulator
 and ring-signature constructions~\cite{derler2018}, randomized hashing in
 digital signatures~\cite{gauravaram2009}, and generic fixed points of
 block-cipher-based hashes~\cite{aumasson2009}. Those works are conceptual
-background. They do not report this SITH transformation or its full
-non-frameability endpoint, and we make no general technique-novelty claim.
+background. They do not report this conditional SITH transformation, and we
+make no general technique-novelty claim.
 
 The closest exact-paper criticism located was DGSP, ePrint 2025/760, which
 discusses signature size and opening efficiency or scalability rather than a
@@ -468,11 +488,15 @@ testing.
 \section{Limitations}
 
 \begin{enumerate}
-  \item The result assumes the printed Appendix-E.2 one-/two-block formulas
-        govern the two $\sid$ calls. It does not supply a missing general
-        arbitrary-length dispatcher.
-  \item The result is a source-independent typed-paper attack, not an
-        official-source, byte-codec, interoperable, or deployed-verifier run.
+  \item The frozen paper does not unambiguously establish that Appendix~E.2
+        governs outer $\sid$; the model selects that dispatcher.
+  \item The result is a source-independent conditional typed-paper finding,
+        not an official-source, byte-codec, interoperable, or deployed-verifier
+        run.
+  \item The pinned source has no complete outer verifier, so author-verifier
+        acceptance is not established.
+  \item The model supplies a natural statement-bound $\TVf$ completion where
+        the frozen paragraph is underspecified.
   \item LowMC, M-FORS, F-SPHINCS+, MPC-in-the-Head, and both proof systems are
         not executed as real primitives; the proof and credential services
         are sound ideal capabilities.
@@ -488,6 +512,7 @@ testing.
   \item The official repository lacks the outer mapping and relevant KAT, and
         differing archive transport bytes prevent an archive-byte identity
         claim even though the Git commit and tree match.
+  \item The later TOPS endpoint was not assessed and receives no verdict.
   \item Artifact preservation supports, but cannot independently prove at the
         operating-system level, that no unrecorded invocation ever occurred.
   \item The attack-history conclusion is bounded by the recorded searches and
@@ -497,8 +522,8 @@ testing.
 \section{Reproducibility}
 
 The public package retains the independent implementation and evidence
-byte-for-byte. Quick mode validates existing evidence without importing the
-model:
+byte-for-byte. Quick mode validates existing conditional-model evidence without
+importing the model:
 \begin{center}
 \ttfamily ./reproducer/reproduce.sh --quick
 \end{center}
@@ -506,19 +531,23 @@ A fresh post-publication user run requires an explicit nonexistent path:
 \begin{center}
 \ttfamily ./reproducer/reproduce.sh --full fresh-evidence.json
 \end{center}
-The latter starts a new random trial and then applies the standalone evidence
-validator. The validator hashes the model as data; it does not import it. The
-paper, scripts, evidence, reference outputs, and package checksums are included
-with no external Python dependency.
+The latter starts a new random conditional-model trial and then applies the
+standalone evidence validator. The validator hashes the model as data; it does
+not import it. The scripts, evidence, reference outputs, and package checksums
+are included with no external Python dependency. The PDF and checksum manifest
+were regenerated for the 30 November corrective release; this source and the
+package reassessment notice carry the current classification.
 
 \section{Conclusion}
 
-The result is best described as a one-query adaptive fresh-message
-non-frameability forgery in the complete typed paper model. It changes the
-allocation of the same 255 bits between $\msg$ and $\strr$, leaves the proof
-statement unchanged, and causes ordinary verification and tracing to accept
-and blame the honest member. It is not an implementation-level LowMC,
-M-FORS, MPC-in-the-Head, source-code, codec, or deployed-system claim.
+The result is a non-counted conditional E.2-policy Figure-8 retargeting
+finding. Under the selected outer dispatcher and natural $\TVf$ completion, it
+changes the allocation of the same 255 bits between $\msg$ and $\strr$, leaves
+the proof statement unchanged, and makes the modeled Figure-8 endpoint blame
+the honest member. The frozen endpoint does not uniquely instantiate that
+dispatcher, no complete author verifier exists in the pin, and the later TOPS
+endpoint was not assessed. It is therefore not an unconditional verified
+attack against Sphinx-in-the-Head.
 
 \section*{Acknowledgements}
 The computations were performed on the Norwegian Research and Education Cloud (NREC), using resources provided by the University of Bergen and the University of Oslo.

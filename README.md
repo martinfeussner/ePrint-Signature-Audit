@@ -8,7 +8,11 @@ The project counts only practical, full-parameter, design-level signing compromi
 secret-key recovery with fresh signing, equivalent signing-key or witness recovery
 with fresh signing, or efficient fresh-message forgery. Known cryptanalytic methods
 are welcome when their application to the target scheme appears previously
-unreported.
+unreported. Algebraic or specification-level findings that do not yet clear
+the complete-verifier gate are preserved separately and are not counted as
+verified attacks. The [30 November 2026 corrective reassessment](docs/reassessments/2026-11-30-five-findings.md)
+records the evidence and disposition for the five packages affected by this
+classification update.
 
 ## Dashboard
 
@@ -18,14 +22,14 @@ unreported.
 | Known attacks excluded | 12 |
 | Schemes audited | 58 |
 | No practical attack found | 36 |
-| Verified and independently reproduced practical design attacks | 22 |
+| Verified and independently reproduced practical design attacks | 18 |
+| Conditional findings retained but not counted as verified attacks | 4 |
 
 ## Practical design attacks
 
 | Scheme | ePrint | Family | Result | Technique | Parameters | Cost | Status |
 |---|---|---|---|---|---|---|---|
-| [D-James](attacks/d-james/) | 2026/1650 v5 | HFE-minus-IP with Dragon bilinear terms | Equivalent signing-key recovery with fresh signing | Hidden matrix-Gabidulin recovery and rank-metric completion | q5/128 | about 490 s, 224.28 MB, 1 worker | Verified; independently AI-reproduced |
-| [Miraidon-S](attacks/miraidon-s/) | 2026/997 v4 | MinRank identification | Universal fresh-message forgery | Zero witness and rank-zero factors | Levels I, III, V | 0.49 s Level-I forge | Verified; independently AI-reproduced |
+| [Miraidon-S](attacks/miraidon-s/) | 2026/997 v4 | MinRank identification | Universal fresh-message forgery against the corrected typed-object verifier | Zero witness and rank-zero factors | Both printed Level-I `k` values, plus Levels III and V | 0.49 s `k=44` Level-I forge | Verified; independently AI-reproduced |
 | [Bittersweet](attacks/bittersweet/) | 2026/397 v1 | LWR-based MPC-in-the-head | Exact secret-key recovery with fresh signing | Accepted carry comparisons, interval intersection, and weighted LLL/Babai CVP | Level I `d=32` | 313.95 s public pipeline, 236,760 KiB, 1 worker | Verified; independently AI-reproduced |
 | [Poulakis--Rolland v2](attacks/poulakis-rolland-v2/) | 2012/134 v2 | Composite-order pairing signature | One-query universal fresh-message forgery | Public-scalar point transport with pairing-factor compensation | 2046-bit group order, 2048-bit field | 2.35 s transport, 17.5 MB peak, 1 worker | Verified; independently AI-reproduced |
 | [Yagisawa quaternion signature](attacks/yagisawa-order-four/) | 2010/352 final | Multivariate quaternion-ring signature | Zero-query fresh-message forgery | Order-four challenge orbit and a vanishing homogeneous perturbation | `d=2`, `r=3`, `m=448`, 21-bit `q` | 1.79 ms forge; 113 s full setup/control; 19.5 MiB, 1 worker | Verified; independently AI-reproduced |
@@ -33,7 +37,6 @@ unreported.
 | [GLYPH](attacks/glyph/) | 2017/766 final v3 | Ring-LWE/GLP lattice signature with K-floor compression | Zero-query fresh-message forgery | Strict-interior K-floor fixed point | `m=2048`, `n=1024`, `q=59393`, `B=16383`, `omega=16` | 0.077 ms median forge; 52.5 MiB peak, 1 worker | Verified; independently AI-reproduced |
 | [TOT](attacks/tot/) | 2013/771 | Multivariate quadratic trapdoor-inversion signature | Zero-query existential raw-vector forgery | Classical signature-first/no-message public-map evaluation | `q=2`, `n=128`, `d=6`, `t=64` | 5.36 ms forge; 19.0 MiB peak, 1 worker | Verified; independently AI-reproduced |
 | [Full-Distance Syndrome Decoding](attacks/full-distance-syndrome-decoding/) | 2023/1956 | Structured binary syndrome-decoding signature | One-query fresh-message forgery | Public preserved-column recovery and 25-bit weight correction | Level I `(1600,400,125,5,25,343)` | 0.627 s primary attack; 19 MiB peak, 1 worker | Verified; independently AI-reproduced |
-| [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Universal zero-query fresh-message forgery | Zero signature vector covered by the Section 6.4 verifier radius | All three Figure 3 “This work” rows | 11.40 s, 61,072 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [SSD](attacks/ssd/) | 2022/1698 | Binary syndrome-decoding signature | Zero-query existential fresh-message forgery | Public systematic completion into the accepted weight interval | Standard SSD1760 `(1760,242,502,484,11,440)` | at most 0.054 s attack per key; 24,576 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [HPPK DS](attacks/hppk-ds/) | 2023/1768 | Polynomial/multivariate signature over dual hidden rings | Zero-query universal fresh-message forgery | Four all-zero `(F,H)` pairs annihilate Equation (28) | All 3 target rows and all 15 benchmark rows | 0.34 s source run; 7,680 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [Jevil](attacks/jevil/) | 2026/1103 rev. 4 | Few-time polynomial/zk-WHIR signature | Equivalent signing-state recovery with fresh-message forgery | Authenticated width-four openings and four-row Reed--Solomon interpolation | `n_star=1023`, `c=4` | 641 queries; 486.90 s recovery; 143,756 KiB peak, 1 recovery worker | Verified; independently AI-reproduced |
@@ -44,8 +47,19 @@ unreported.
 | [BLS DS2 (Definition 33)](attacks/bls-2p-aiso-as/) | 2026/1394 retained current | BLS two-party signature with direct public-key aggregation | Zero-query fresh-message forgery against Definition 33 | Rogue-key cancellation after the honest-key reveal | BLS12-381 paper-linked G1-public-key/G2-signature profile | 0 signing queries; 1.164 s checks; 102.98 s clean build-and-run; 400,048 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [CUBE](attacks/cube/) | 2026/920 initial/current | Partially blind BBS credential proof | Zero-query fresh-message forgery | Identity proof points and zero responses | BN254 five-word source and paper-complete profiles | 0 signing queries; 0.03 s; 2,048 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [DSS-MS](attacks/dss-ms/) | 2026/041 current landing-visible body | Dynamic sanitizable signature with multiple sanitizers | Global sanitizer-key recovery with fresh-message forgery | Public cross-Join repeated-common-factor GCD | BLS12-381/SHA-256, `n=3000`, `Join(+20)` | 1 valid signature; 7/8 one-Join independent successes; 372.77 s, 27,136 KiB peak, 1 worker for all eight trials | Verified; independently AI-reproduced |
-| [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Zero-signing-query fresh-message false-membership forgery | Orient 254 honest key pairs after the base challenge to cancel the missing SRS coefficient | BN254, BabyJubJub/MiMC91, `n=m=1024` | 63.85 s Python paper-model replay; 24,576 KiB peak, 1 worker | Verified; independently AI-reproduced |
-| [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) | 2024/649 current frozen PDF | Fully dynamic group signature from symmetric primitives | One-query fresh-message non-frameability forgery | Zero-extension retargeting across the unframed message/randomizer boundary | TEST2 `n=255`, `q=1024`, `h=1`, Algorithm-2 zero padding | 0.015 s typed-model replay; 21,504 KiB peak, 1 worker | Verified; independently AI-reproduced |
+
+## Conditional and algebraic findings
+
+These packages preserve reproducible research and the original evidence, but
+the findings do not currently satisfy the complete-target verification gate
+and are not counted in the verified-attack total.
+
+| Scheme | ePrint | Family | Result | Technique | Parameters | Cost | Status |
+|---|---|---|---|---|---|---|---|
+| [D-James](attacks/d-james/) | 2026/1650 v5 | HFE-minus-IP with Dragon bilinear terms | Equivalent-signer recovery for an unrestricted-map implementation branch | Hidden matrix-Gabidulin recovery and rank-metric completion | q5/128 unrestricted-coordinate model | about 490 s, 224.28 MB, 1 worker | Conditional finding; not counted as verified attack |
+| [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Conditional zero-vector acceptance theorem | Zero signature vector under the symbolic Section 6.4 threshold inequalities | Construction 1, conditional on a compliant instantiated threshold | 11.40 s model replay, 61,072 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
+| [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Algebraic adaptive-ring false-membership candidate | Orient honest key pairs after the base challenge to cancel the missing SRS coefficient | BN254 paper model, `n=m=1024` | 63.85 s algebraic replay, 24,576 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
+| [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) | 2024/649 frozen PDF | Fully dynamic group signature from symmetric primitives | Conditional zero-extension retargeting identity | Unframed message/randomizer boundary under an outer-H1 E.2 dispatcher | TEST2 typed model | 0.015 s typed-model replay, 21,504 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 
 ## Known attack exclusions
 
@@ -450,24 +464,19 @@ Wombat (ePrint 2026/928, preserved 37-page body) completed a bounded paper-stati
 
 ## Verified attack summaries
 
-[D-James](attacks/d-james/) (ePrint 2026/1650 v5) exposes an expanded
-two-dimensional generalized Gabidulin code in its public Dragon cross tensor.
-A public three-column pencil recovers the hidden field basis; rank decoding
-and linear completion then recover an equivalent HFE-IP/Dragon signer for the
-advertised q5/128 row. The primary execution and two independently generated
-fresh keys each produced a nonzero fresh-message signature accepted by all 73
-public equations, while the same signature failed all 256 salts of a changed
-message. A full run takes about 490 seconds on one worker and at most 224.28 MB
-in the recorded executions. The result is scoped to the literal v5 algebra and
-all-ones target under a pinned nonnormative transcript interface because no
-conforming v5 implementation or byte format is public.
-
 [Miraidon-S](attacks/miraidon-s/) (ePrint 2026/997 v4) admits a
 public-key-only universal fresh-message forgery because verification accepts
 the zero MinRank witness and rank-zero factors without enforcing the stated
-nonzero, exact-rank relation. Independent implementations reproduced the
-attack at Levels I, III, and V. The result passed the technical, history,
-independent-reproduction, and publication-review gates and is verified.
+nonzero, exact-rank relation. The attack is verified against the uniquely
+justified corrected typed-object verifier, where `c0` is the Merkle root and
+`c1` is the flat aggregate; literal Algorithm 6 is internally inconsistent.
+Independent implementations accepted honest signatures and fresh forgeries
+at both printed Level-I values (`k=43` and `k=44`) and at Levels III and V,
+while exact-rank and changed-message controls rejected. The pinned author
+source has no full signer, full verifier, parser, or wire format, so no
+unchanged-author-code or serialized-verifier acceptance is claimed. The
+2026-11-30 reassessment also repaired a support-dependent Merkle traversal bug
+in the primary public reproducer without changing the attack algebra.
 
 [Bittersweet](attacks/bittersweet/) (ePrint 2026/397 v1) leaks an oriented
 strict comparison with a fixed product buffer in every accepted optimized
@@ -560,22 +569,6 @@ result is scoped to an independently documented reconstruction of the paper's
 mathematical KeyGen/Sign/Verify relation. No previous public attack against
 the exact ePrint 2023/1956 scheme was located in searches completed on
 2026-10-14; this is a bounded negative result.
-
-[Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) (ePrint
-2022/1144, Construction 1) prescribes a verifier radius whose
-`sqrt(n) b^d s` contribution already exceeds the maximum possible target-vector
-norm in every Figure 3 column labelled “This work.” The all-zero signature
-vector therefore passes for every attacker-chosen fresh message and every
-public matrix under any threshold completion obeying Section 6.4. The primary
-run covered all three advertised rows, while a separately written
-fresh-context implementation accepted 384/384 checks across 192 fresh
-messages, both canonical and centered lifts, and three fresh full-size public
-matrices with zero signing queries. The claim is limited to Construction 1
-under Section 6.4-compliant thresholds because the paper omits concrete
-thresholds, serialization, and a public author implementation. The report
-credits the generic zero-vector Approximate-ISIS boundary to
-Chen--Genise--Mukherjee and claims no technique novelty. No prior public attack
-against this exact signature was located in searches completed on 2026-10-14.
 
 [SSD](attacks/ssd/) (ePrint 2022/1698, standard SSD1760 mode) publishes a
 242-by-1760 binary verification matrix but accepts any response of weight 473
@@ -688,8 +681,44 @@ was located through 18 October 2026.
 
 [DSS-MS](attacks/dss-ms/) (ePrint 2026/041, current landing-visible body) publishes an unreduced integer mask `S_x=A*sk_s`, then recomputes `S'_x=A'*sk_s` after `Join` while retaining `PK_s`. A GCD of retained public epochs equals `sk_s` when `gcd(A,A')=1`, and the public key validates the candidate. With one valid signature, the recovered sanitizer scalar retargets its chameleon-hash component to a distinct `m'` while preserving `(R,z)`, producing a fresh full message accepted by the source-equivalent ordinary BLS12-381/SHA-256 verifier. The exact `n=3000`, `Join(+20)` primary run took 34.81 seconds. An independent eight-seed full-profile run recovered after one Join in 7/8 trials; the retained residual-2 trial recovered after the third Join at 3,060 sanitizers. All resulting forgeries and controls passed in 372.77 seconds and 27,136 KiB peak RSS on one worker. The result recovers sanitizer capability rather than the signer key, changes only the sanitizable component, does not guarantee one-Join recovery, and makes no compiled-author-binary claim. The GCD method has related prior art, no technique novelty is claimed, and no earlier public exact-target attack was located through 18 October 2026.
 
-[Constant-Size LRS](attacks/constant-size-lrs/) (ePrint 2025/1174 revision 2) omits the ordered ring from its base SMA Fiat--Shamir challenges. At the full BN254 `n=m=1024` paper profile, post-challenge orientation of 254 honest KGO key pairs spans every field residue and cancels the sole unavailable SRS coefficient, yielding a zero-signing-query fresh-message false-membership forgery while the attacker key remains outside the ring. The deterministic Python paper model executed SMA Equation 15 and KZG Equation 17 in 63.85 seconds with 24,576 KiB peak RSS on one worker; ccGro16 and CPlink are correctness-based honest-witness composition, not emitted proof objects or a byte-level complete author-verifier run. No complete author LRS verifier, codec, or KAT was located. No prior public substantive attack against ePrint 2025/1174 revision 2 was located in the searches performed through 2026-10-23. The independent publication-package review returned GO, and the result is classified as `VERIFIED_ATTACK`.
+## Conditional finding summaries
 
-[Sphinx-in-the-Head](attacks/sphinx-in-the-head/) (ePrint 2024/649, current 66-page PDF frozen by SHA-256) computes `sid=H1(msg||str)` and proves only the resulting typed statement. From one signature `(u,stt,com,pi_G)` on the empty bit string, Appendix E.2 permits the fresh 255-bit message `u` with signature `(0^255,stt,com,pi_G)` because `H1(u)=H1(u||0^255)`. Ordinary typed-paper `GVf` accepts, while `TraceU` and `TVf` attribute the forgery to the honest member, winning Figure 8 at `tau=0`. A fresh-context full-dimension idealized model passed one deterministic trial in 0.015 seconds with 21,504 KiB peak RSS and all eight controls rejecting. The official HBGS source is component-only and defines no outer mapping, codec, full verifier, or relevant KAT; no source-byte, deployed-verifier, or real LowMC/M-FORS/MPCitH claim is made. No prior public substantive exact-target attack was located as of 2026-10-24. Independent exact-byte publication review returned GO, and the result is `VERIFIED_ATTACK`.
+[D-James](attacks/d-james/) (ePrint 2026/1650 v5) retains a reproduced
+equivalent-signer recovery for the unrestricted-coordinate public-key family:
+the public Dragon cross tensor exposes a generalized Gabidulin structure, and
+the recovered signer produced fresh signatures on two independently generated
+keys. The 2026-11-30 reassessment found that these rank-111 executed keys do
+not belong to v5's displayed factor-through-single-`Y` family, whose
+cross-slice rank is at most 94. Because the paper does not resolve which key
+family is normative and no conforming v5 implementation exists, this is an
+implementation-branch result rather than a v5-wide verified attack.
+
+[Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) (ePrint
+2022/1144, Construction 1) retains the exact conditional inequality showing
+that the zero vector is accepted by any completion obeying the symbolic
+Section 6.4 thresholds. The 2026-11-30 reassessment could not identify numeric
+`alpha`, `beta`, or `sigma` values, a mandatory threshold prescription, or a
+complete advertised verifier; the reported Figure 3 norm data also do not
+supply an honest working row. The model executions remain useful evidence for
+the theorem, but they do not instantiate a verified advertised-scheme break.
+
+[Constant-Size LRS](attacks/constant-size-lrs/) (ePrint 2025/1174 revision 2)
+retains a full-profile algebraic demonstration that adaptive ring orientation
+can cancel the unavailable KZG coefficient when the ring is absent from the
+base challenge. The 2026-11-30 reassessment did not produce complete SMA/KZG,
+ccGro16, and CPlink proof objects or a serialized signature accepted by a full
+unchanged author verifier. Revision 2 does permit terminal ring selection after
+the base challenge, so timing is not the unresolved gate. The result is
+therefore preserved as an algebraic candidate, not a counted false-membership
+or linkability break.
+
+[Sphinx-in-the-Head](attacks/sphinx-in-the-head/) (ePrint 2024/649, frozen
+PDF) retains the exact Appendix-E.2 zero-extension identity and its reproduced
+typed-model consequence. The 2026-11-30 reassessment found no normative
+dispatcher establishing that Appendix E.2 governs the outer
+`sid=H1(msg||str)` call; the official source is component-only and supplies no
+outer mapping, complete group verifier, tracing path, codec, or relevant KAT.
+The result is therefore conditional on that outer-H1 policy and is not counted
+as a verified non-frameability attack.
 
 See [methodology](METHODOLOGY.md), [attack-history methodology](docs/attack-history-methodology.md), [publication policy](docs/publication-policy.md), [reproducibility](REPRODUCIBILITY.md), and [AI disclosure](AI_DISCLOSURE.md).

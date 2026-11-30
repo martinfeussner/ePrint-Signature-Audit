@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -82,7 +83,7 @@ def prefix_verified_summary(text: str, prefix: str) -> str:
     return mutate_section_paragraph(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
         0,
         lambda paragraph: prefix + paragraph,
     )
@@ -169,12 +170,12 @@ def swap_first_summary_paragraphs(text: str, start: str, end: str) -> str:
 
 def paired_attack_reorder(text: str) -> str:
     text = swap_first_table_rows(
-        text, "## Practical design attacks", "## Known attack exclusions"
+        text, "## Practical design attacks", "## Conditional and algebraic findings"
     )
     return swap_first_summary_paragraphs(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
     )
 
 
@@ -396,7 +397,10 @@ def replace_attack_label(text: str, directory: str, replacement: str) -> str:
         lines[index] = format_table_cells(cells)
 
     text = mutate_table_rows(
-        text, "## Practical design attacks", "## Known attack exclusions", edit_table
+        text,
+        "## Practical design attacks",
+        "## Conditional and algebraic findings",
+        edit_table,
     )
 
     def edit_summary(paragraphs: list[str]) -> None:
@@ -420,7 +424,7 @@ def replace_attack_label(text: str, directory: str, replacement: str) -> str:
     return mutate_section_paragraphs(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
         edit_summary,
     )
 
@@ -554,7 +558,7 @@ def add_attack_cell(text: str) -> str:
         lines[indices[0]] = line[:-1] + "| Extra |\n"
 
     return mutate_table_rows(
-        text, "## Practical design attacks", "## Known attack exclusions", add
+        text, "## Practical design attacks", "## Conditional and algebraic findings", add
     )
 
 
@@ -565,7 +569,7 @@ def edit_attack_detail(text: str, suffix: str) -> str:
         lines[indices[0]] = format_table_cells(cells)
 
     return mutate_table_rows(
-        text, "## Practical design attacks", "## Known attack exclusions", edit
+        text, "## Practical design attacks", "## Conditional and algebraic findings", edit
     )
 
 
@@ -626,7 +630,7 @@ def span_verified_paragraphs(text: str, middle: str) -> str:
     return mutate_section_paragraphs(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
         span,
     )
 
@@ -655,7 +659,7 @@ def transform_verified_lead_link(
     return mutate_section_paragraphs(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
         edit,
     )
 
@@ -683,7 +687,7 @@ def wrap_first_verified_line(text: str) -> str:
     return mutate_section_paragraphs(
         text,
         "## Verified attack summaries\n",
-        "\nSee [methodology]",
+        "\n## Conditional finding summaries",
         wrap,
     )
 
@@ -806,7 +810,9 @@ def exercise_cases(
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix="readme-structure-", dir="/tmp") as tmp:
+    with tempfile.TemporaryDirectory(
+        prefix="readme-structure-", dir=os.environ.get("TMPDIR")
+    ) as tmp:
         test_root = Path(tmp) / "repo"
         shutil.copytree(
             ROOT,
@@ -952,7 +958,9 @@ def main() -> int:
                 value, "| Metric | Count |\n|---|---:|\n", "Metric: Count\n"
             ),
             "missing attack row": lambda value: drop_last_table_row(
-                value, "## Practical design attacks", "## Known attack exclusions"
+                value,
+                "## Practical design attacks",
+                "## Conditional and algebraic findings",
             ),
             "redirected attack link": lambda value: re.sub(
                 r"\(attacks/[a-z0-9-]+/\)", "(attacks/not-real/)", value, count=1
@@ -961,7 +969,9 @@ def main() -> int:
                 "Verified; independently AI-reproduced", "Verified", 1
             ),
             "attack order drift": lambda value: swap_first_table_rows(
-                value, "## Practical design attacks", "## Known attack exclusions"
+                value,
+                "## Practical design attacks",
+                "## Conditional and algebraic findings",
             ),
             "paired attack order drift": paired_attack_reorder,
             "extra attack cell": add_attack_cell,

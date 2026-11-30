@@ -13,7 +13,104 @@
       "changed_message_detail": {
         "reason": "ValueError: seed path reveals the wrong leaf set"
       },
-      "elapsed_seconds": 2.68606847000774,
+      "elapsed_seconds": 1.587292050011456,
+      "forged_branch_detail": {
+        "b0_rounds": 59,
+        "b1_rounds": 121,
+        "checks": {
+          "Y_aggregate": true,
+          "c0_merkle": true,
+          "c1_aggregate": true
+        },
+        "commitment_bytes": 32,
+        "opened_Q_ranks": [
+          0
+        ],
+        "salt_bytes": 32,
+        "xi_nonzero": true
+      },
+      "forged_signature_accepts": true,
+      "honest_detail": {
+        "b0_rounds": 59,
+        "b1_rounds": 121,
+        "checks": {
+          "Y_aggregate": true,
+          "c0_merkle": true,
+          "c1_aggregate": true
+        },
+        "commitment_bytes": 32,
+        "opened_Q_ranks": [
+          4
+        ],
+        "salt_bytes": 32,
+        "xi_nonzero": true
+      },
+      "honest_signature_accepts": true,
+      "honest_strict_detail": {
+        "b0_rounds": 59,
+        "b1_rounds": 121,
+        "checks": {
+          "Y_aggregate": true,
+          "c0_merkle": true,
+          "c1_aggregate": true
+        },
+        "commitment_bytes": 32,
+        "opened_Q_ranks": [
+          4
+        ],
+        "salt_bytes": 32,
+        "xi_nonzero": true
+      },
+      "honest_strict_exact_rank_accepts": true,
+      "independently_forged_second_fresh_message_accepts": true,
+      "parameter_row": "L1K43",
+      "parameters": {
+        "k": 43,
+        "lambda": 128,
+        "m": 10,
+        "n": 10,
+        "q": 127,
+        "r": 4,
+        "t": 180,
+        "w": 121
+      },
+      "public_matrices_read_by_attacker": false,
+      "same_signature_changed_message_accepts": false,
+      "second_forge_branch_detail": {
+        "b0_rounds": 59,
+        "b1_rounds": 121,
+        "checks": {
+          "Y_aggregate": true,
+          "c0_merkle": true,
+          "c1_aggregate": true
+        },
+        "commitment_bytes": 32,
+        "opened_Q_ranks": [
+          0
+        ],
+        "salt_bytes": 32,
+        "xi_nonzero": true
+      },
+      "secret_key_passed_to_attacker": false,
+      "strict_detail": {
+        "rank": 0,
+        "reason": "non-exact Q rank",
+        "round": 1
+      },
+      "strict_exact_rank_verifier_accepts_forgery": false,
+      "valid_key_relation_rank": 4
+    },
+    {
+      "all_expected_checks_pass": true,
+      "attack_inputs": [
+        "public parameter row",
+        "fresh message",
+        "attacker nonce"
+      ],
+      "changed_message_detail": {
+        "reason": "ValueError: seed path reveals the wrong leaf set"
+      },
+      "elapsed_seconds": 1.5977483000606298,
       "forged_branch_detail": {
         "b0_rounds": 59,
         "b1_rounds": 121,
@@ -110,7 +207,7 @@
       "changed_message_detail": {
         "reason": "ValueError: seed path reveals the wrong leaf set"
       },
-      "elapsed_seconds": 7.2631360199302435,
+      "elapsed_seconds": 4.310066892765462,
       "forged_branch_detail": {
         "b0_rounds": 69,
         "b1_rounds": 248,
@@ -207,7 +304,7 @@
       "changed_message_detail": {
         "reason": "ValueError: seed path reveals the wrong leaf set"
       },
-      "elapsed_seconds": 17.16064497199841,
+      "elapsed_seconds": 10.52039244491607,
       "forged_branch_detail": {
         "b0_rounds": 77,
         "b1_rounds": 435,

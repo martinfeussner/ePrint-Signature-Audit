@@ -18,10 +18,10 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={A Bit Too Approximate: A Universal Zero-Vector Forgery against Higher-Bit Approximate-ISIS},
+  pdftitle={A Bit Too Approximate: A Conditional Section-6.4 Finding for Higher-Bit Approximate-ISIS},
   pdfauthor={Martin Feussner},
-  pdfsubject={Verified attack report for IACR ePrint 2022/1144},
-  pdfkeywords={digital signatures, lattices, Approx-ISIS, universal forgery, cryptanalysis}
+  pdfsubject={Conditional specification finding for IACR ePrint 2022/1144},
+  pdfkeywords={digital signatures, lattices, Approx-ISIS, conditional theorem, specification}
 }
 \setlist{nosep,leftmargin=*}
 \setlength{\parindent}{1em}
@@ -29,7 +29,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{A Bit Too Approximate}
-\fancyhead[R]{14 October 2026}
+\fancyhead[R]{Reassessed 30 November 2026}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -39,11 +39,11 @@
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
 
 \title{\bfseries A Bit Too Approximate:\\
-A Universal Zero-Vector Forgery against Higher-Bit Approximate-ISIS}
+A Conditional Section-6.4 Finding for Higher-Bit Approximate-ISIS}
 \author{Martin Feussner\\
 \small Selmer Center, University of Bergen\\
 \small \texttt{martin.feussner@uib.no}}
-\date{14 October 2026}
+\date{14 October 2026; corrected 30 November 2026}
 
 \begin{document}
 \maketitle
@@ -57,14 +57,26 @@ performed AI-assisted cryptanalysis, implementation, experimentation, and
 technical writing. A separately tasked AI agent performed hostile adversarial
 review, and a fresh-context AI agent independently reproduced the result from
 the pinned paper. The final exact-target attack-history recheck and independent
-Publication Reviewer gate passed, and the package is classified as
-\texttt{VERIFIED\_ATTACK}. No independent human verification was performed or
-required.}}
+Publication Reviewer gate passed at the time of the original release. A
+targeted reassessment completed on 30 November 2026 supersedes the earlier
+attack classification: the package is now a non-counted
+\texttt{CONDITIONAL\_FINDING}. No independent human verification was performed
+or required.}}
+
+\medskip
+\noindent\fcolorbox{red!65!black}{red!5}{\parbox{0.94\textwidth}{
+\textbf{Corrective reassessment (30 November 2026).}
+The zero-vector inequality below is a valid conditional Section~6.4 theorem,
+not an instantiated attack. The frozen paper supplies no complete advertised
+verifier, honest working profile, or unchanged author executable. Its third
+row also reports $\norm{y}=50533.7$ with $s=3989.3$, contradicting the tight
+$\beta=s$ setting used in Figure~2. This paper must not be cited as a verified
+forgery against a complete Higher-Bit Approximate-ISIS instantiation.}}
 
 \begin{abstract}
 We analyze Construction~1 of Le Dévéhat, Shizuya, and Hasegawa's higher-bit
-Approximate-ISIS signature proposal, IACR ePrint 2022/1144. Its ordinary
-verifier accepts $x$ when
+Approximate-ISIS signature proposal, IACR ePrint 2022/1144. Its paper-level
+verifier relation accepts $x$ when
 \[
   \norm{x}\leq\beta
   \quad\text{and}\quad
@@ -76,21 +88,22 @@ $\norm{e}\leq b^\ell\sigma+\sqrt n\,b^d s$. Hence every threshold completion
 following that prescription has
 $\alpha\geq\sqrt n\,b^d s$. For all three Figure~3 columns labelled
 ``This work,'' $b^d s>b^k-1$, while the paper defines
-$k=\lceil\log_bq\rceil$ and therefore $q\leq b^k$. The required error radius
-already exceeds $\sqrt n(q-1)$, an upper bound on the Euclidean norm of every
-canonical vector in $\Z_q^n$. At $x=0$ the public-matrix term vanishes, so the
-same public zero vector is accepted for every message and every public key,
-with no signing query or secret information.
+$k=\lceil\log_bq\rceil$ and therefore $q\leq b^k$. The resulting symbolic
+error radius exceeds $\sqrt n(q-1)$, an upper bound on the Euclidean norm of
+every canonical vector in $\Z_q^n$. At $x=0$ the public-matrix term vanishes.
+Thus every completion implementing the paper-level relation and Section~6.4
+thresholds accepts the same public zero vector for every message and public
+key.
 
-Full-dimension paper-level experiments covered all three advertised rows, 64
-fresh messages per row, and both canonical and centered residue lifts. All
-384 target checks accepted on one worker in 11.40 seconds with 61,072 KiB peak
-resident memory. Precommitted in-domain diagnostics exercised the matrix,
-hash, norm, and comparison paths. The paper does not publish concrete
-$\alpha$, $\beta$, or $\sigma$ values, a lift, hash serialization, complete
-Ring mapping, or its cited private implementation. We therefore claim neither
-an implementation replay nor honest signing. The result is quantified only
-over Construction~1 threshold completions that obey Section~6.4.
+Full-dimension paper-level experiments covered all three row tuples, 64 target
+vectors per row, and both audit-selected residue lifts. All 384
+conditional-model checks accepted on one worker in 11.40 seconds with
+61,072 KiB peak resident memory. The paper does not publish concrete $\alpha$,
+$\beta$, or $\sigma$ values, a lift, hash serialization, complete Ring mapping,
+or its cited private implementation, and the replay performs no honest signing.
+The third printed row is inconsistent with the tight $\beta=s$ setting. The
+result is therefore a conditional theorem and specification/correctness
+warning, not an instantiated fresh-message forgery or counted attack.
 \end{abstract}
 
 \section{Introduction}
@@ -113,22 +126,24 @@ adds a term $\sqrt n\,b^d s$ to the required error bound. At every advertised
 ``This work'' row, the scalar $b^d s$ alone exceeds the largest canonical
 coordinate $q-1$ by a factor between 3.89 and 67.63.
 
-The resulting attack is a universal fresh-message forgery:
+For any hypothetical complete instantiation that obeys Section~6.4, the
+conditional consequence would be:
 \begin{itemize}
   \item choose any message that has not been submitted to a signing oracle;
   \item output the length-$m$ all-zero vector; and
   \item make no signing query and use no secret-key information.
 \end{itemize}
-It applies pointwise to every public matrix and every random-oracle output.
-The experiment is useful for confirming the row transcription, full
-dimensions, modular arithmetic, both natural lift conventions, and live
-verification paths; the security conclusion itself is algebraic.
+The implication is pointwise in every public matrix and random-oracle output.
+The experiment confirms row transcription, full dimensions, modular
+arithmetic, both audit-selected lift conventions, and the conditional-model
+comparison paths. It does not supply the missing complete verifier or honest
+working profile.
 
 \paragraph{Review status.}
-Primary reproduction, hostile adversarial review, independent fresh-context
-reproduction, the final exact-target attack-history recheck, and independent
-Publication Review passed. All required publication gates are complete, and
-the result is classified as \texttt{VERIFIED\_ATTACK}.
+The original reproduction and review lanes passed their then-stated scope. The
+30 November 2026 reassessment retained the conditional theorem but found that
+the instantiated-verifier and honest-profile gates were not met. The result is
+classified as a non-counted \texttt{CONDITIONAL\_FINDING}.
 
 \section{Target and claim boundary}
 
@@ -150,7 +165,7 @@ b5b60db7b57c6a0cee37cd0a49a2a5039d8ed0cb7d7ee9ba3c9a19ae909a5bef.
 The audit uses the mathematical construction and the three columns marked
 ``This work'' in Figure~3.
 
-\subsection{Ordinary verification relation}
+\subsection{Paper-level verification relation}
 
 Construction~1 models
 $H:\{0,1\}^*\rightarrow\Z_q^n$ as a random oracle. The public key is a matrix
@@ -205,7 +220,7 @@ an ambiguity in the quantified claim: increasing either radius preserves
 acceptance, $b^\ell\sigma$ is nonnegative, and the conservative lower term
 $\sqrt n\,b^d s$ already covers the target space.
 
-\section{Universal zero-vector forgery}
+\section{Conditional zero-vector theorem}
 
 \begin{lemma}[Target-space bounds]
 For $u\in\Z_q^n$, the Euclidean norm of its canonical representative is at
@@ -219,7 +234,7 @@ coordinates is at most $n(q-1)^2$. Every centered coordinate has absolute
 value at most $\lfloor q/2\rfloor$. Taking square roots gives the bounds.
 \end{proof}
 
-\begin{theorem}[Universal forgery]
+\begin{theorem}[Section~6.4 conditional theorem]
 Suppose Construction~1 uses a Section~6.4-compliant threshold completion and
 a parameter row satisfying $b^d s>b^k-1$, where
 $k=\lceil\log_bq\rceil$. Then the length-$m$ vector $x=0$ is accepted for
@@ -228,27 +243,29 @@ lift.
 \end{theorem}
 
 \begin{proof}
-The definition of $k$ implies $q\leq b^k$. From
-Equation~\eqref{eq:completion} and $\sigma\geq0$,
-\[
- \alpha\geq \sqrt n\,b^d s
-          > \sqrt n(b^k-1)
-          \geq \sqrt n(q-1).
-\]
 At $x=0$, $\norm{x}=0\leq\beta$ and $b^dAx=0$ for every $A$. The second
-verification value is therefore the norm of $-H(m)$ in $\Z_q^n$. The lemma
-places its canonical norm at most at $\sqrt n(q-1)$; the centered bound is no
-larger. Both inequalities in Equation~\eqref{eq:verify} hold for every
-$H(m)$.
+verification value is therefore the norm of a lift $[-H(m)]$ in $\Z_q^n$.
+The definition of $k$ implies $q\leq b^k$; the lemma and
+Equation~\eqref{eq:completion} with $\sigma\geq0$ give the exact chain
+\[
+ \norm{[-H(m)]}
+ \leq \sqrt n(q-1)
+ \leq \sqrt n(b^k-1)
+ < \sqrt n\,b^d s
+ \leq \alpha.
+\]
+The centered bound is no larger, so both inequalities in
+Equation~\eqref{eq:verify} hold for every $H(m)$ under the theorem's premises.
 \end{proof}
 
-The attack algorithm is constant: output $0^m$. It needs the public parameter
-length $m$ but need not inspect $A$, query a signer, or know a secret key. The
-message may be selected after the public key is generated and can be any
-fresh attacker-chosen string. This is an efficient existential forgery and,
-because the same signature works for every message, a universal forgery.
+For any instantiated verifier satisfying the theorem's premises, the candidate
+algorithm would be constant: output $0^m$. It needs the public parameter length
+$m$ but need not inspect $A$, query a signer, or know a secret key. Such an
+endpoint would yield a universal forgery. The frozen paper, however, does not
+supply a complete advertised verifier or honest working profile on which this
+conditional consequence was instantiated.
 
-\section{Affected advertised rows}
+\section{Figure-3 row tuples}
 
 Table~\ref{tab:rows} transcribes the three Figure~3 columns marked ``This
 work.'' Algorithm~2 states that its optimization requires $q=b^k$, giving
@@ -267,9 +284,10 @@ Row & $n$ & $b$ & $k$ & $\ell=d$ & $m$ & $s$ & $b^d s$ & $b^d s/(b^k-1)$\\
 153.9-bit AISIS & 1024 & 4 & 8  & 3  & 7168 & 3989.3 & 255,315.2 & 3.8959\\
 \bottomrule
 \end{tabular}
-\caption{Every advertised ``This work'' row satisfies the theorem by a wide
-margin. The claimed AISIS bit costs are labels from Figure~3, not security
-estimates produced by this audit.}
+\caption{Every printed ``This work'' tuple satisfies the conditional theorem
+by a wide margin. The tuples are not complete verifier instantiations; the
+claimed AISIS bit costs are labels from Figure~3, not estimates produced by
+this audit.}
 \label{tab:rows}
 \end{table}
 
@@ -278,12 +296,12 @@ of the one-decimal $s$ entries can close the inequality. The additive
 $b^\ell\sigma$ term, omitted from the conservative calculation, can only
 increase $\alpha$.
 
-\section{Executable reproduction}
+\section{Conditional-model replay}
 
 \subsection{Design}
 
 The public reproducer is written solely with the Python standard library. For
-each affected row it:
+each printed row tuple it:
 \begin{enumerate}
   \item generates a fresh uniform matrix at the full advertised
         $n\times m$ dimensions in $\Z_{q/b^d}$;
@@ -291,8 +309,8 @@ each affected row it:
         $\Z_q^n$ through a domain-separated SHAKE256 random-oracle adapter;
   \item evaluates $b^dAx$ with a general matrix-vector routine on the
         length-$m$ zero signature, with no special zero shortcut;
-  \item invokes the two inequalities of the ordinary verifier under both
-        canonical and centered lifts; and
+  \item invokes the two inequalities of the audit-completed paper relation
+        under both canonical and centered lifts; and
   \item records machine-readable row parameters, matrix and message-set
         digests, exact norm comparisons, query counts, and diagnostics.
 \end{enumerate}
@@ -301,12 +319,13 @@ This is an optimization of the repeated verifier computation, not an
 algebraic shortcut: the initial product traverses the complete matrix through
 the same general routine also used for the in-domain unit-vector diagnostic.
 
-The SHAKE256 adapter is not presented as an author encoding. Since the proof
+The SHAKE256 adapter is not presented as an author encoding. Since the theorem
 is pointwise for every target vector, no choice of random-oracle serialization
-can turn a Section~6.4-compliant threshold into a rejecting one. Likewise,
-the experiment's uniform public matrices are not trapdoor-certified keys, but
-$A0=0$ for every possible matrix. The reproducer therefore tests the claimed
-ordinary verifier relation without claiming key-generation conformance.
+can change the conditional implication. Likewise, the experiment's uniform
+public matrices are not trapdoor-certified keys, but $A0=0$ for every matrix.
+The reproducer therefore checks an audit-selected completion of the paper-level
+relation; it does not instantiate key generation, honest signing, or an author
+verifier.
 
 \subsection{Independent full-row result}
 
@@ -327,12 +346,13 @@ TW-1024-b2 & 64 & 64/64 & 64/64 & \texttt{aa0fa985706fef88}\ldots\\
 TW-1024-b4 & 64 & 64/64 & 64/64 & \texttt{d9fa77d778166b3e}\ldots\\
 \bottomrule
 \end{tabular}
-\caption{Accepted zero-signature checks in the independent reproduction.}
+\caption{Accepted zero-vector checks in the independent conditional-model
+replay.}
 \label{tab:results}
 \end{table}
 
-All 384 target checks accepted. The sequential run used one worker, 11.40
-seconds wall time, 8.39 CPU seconds, and 61,072 KiB peak resident memory. It
+All 384 conditional-model target checks accepted. The sequential run used one
+worker, 11.40 seconds wall time, 8.39 CPU seconds, and 61,072 KiB peak resident memory. It
 made zero signing queries and generated no honest signature. The independent
 results file has SHA-256 digest
 \begin{center}
@@ -397,8 +417,9 @@ future specification:
         made.
   \item \textbf{Honest signing.} The audit did not attempt honest acceptance.
         Doing so would require inventing missing $\alpha$, $\beta$, $\sigma$,
-        $\chi$, Ring mapping, and serialization details. The universal attack
-        is independent of an honest signing distribution.
+        $\chi$, Ring mapping, and serialization details. The conditional
+        theorem is independent of an honest signing distribution, but attack
+        eligibility is not.
   \item \textbf{Row-3 contradiction.} Figure~3 reports $s=3989.3$ but
         $\norm{y}=50533.7$ in the third ``This work'' row, contrary to a
         literal reading of Section~6.4's $\norm{x}\leq s$ bound.
@@ -411,17 +432,19 @@ future specification:
         threshold.
 \end{enumerate}
 
-The result is a fresh-message forgery, not secret-key or trapdoor recovery.
-It says nothing about a future revision that changes the correctness analysis
-and threshold rule.
+The result is a conditional specification theorem, not a demonstrated
+fresh-message forgery, secret-key recovery, or trapdoor recovery against a
+complete instantiation. It says nothing about a future revision that changes
+the correctness analysis and threshold rule.
 
 \section{Prior work, attack history, and repair direction}
 
 Chen, Genise, and Mukherjee introduced Approx-ISIS and approximate trapdoors
 for smaller hash-and-sign signatures~\cite{cgm}. The zero-vector boundary is
 part of that generic Approx-ISIS context, and this report claims no novelty
-for it. The concrete finding is that the later higher-bit proposal's explicit
-Section~6.4 prescription crosses that boundary at each advertised row.
+for it. The concrete conditional finding is that the later higher-bit
+proposal's explicit Section~6.4 prescription crosses that boundary at each
+printed row tuple.
 
 No prior public attack against the Higher-Bit Approximate-ISIS hash-and-sign
 signature of ePrint 2022/1144 was located in the searches performed as of
@@ -440,20 +463,24 @@ not validate a drop-in patch.
 
 \section{Reproducibility and provenance}
 
-The public artifact contains the complete standard-library source,
-three-row parameter transcription, deterministic quick and 64-message
-reference outputs, build files, this \LaTeX{} source and PDF, and a SHA-256
-manifest. Ordinary invocations draw a fresh 256-bit operating-system seed;
+The public artifact contains the complete standard-library source, three-row
+parameter transcription, deterministic quick and 64-target reference outputs,
+build files, this \LaTeX{} source, its PDF, and a SHA-256 manifest. Ordinary
+invocations draw a fresh 256-bit operating-system seed;
 reference invocations use disclosed deterministic fixtures. Every run is
 sequential with one worker and emits a machine-readable JSON record ending in
-the semantic banner \texttt{ATTACK REPRODUCTION: PASS} on success.
+the historical banner \texttt{ATTACK REPRODUCTION: PASS} when the conditional
+model passes.
 
 The technical path was checked in three roles: primary reproduction, hostile
-adversarial review, and fresh-context independent reproduction. The final
-exact-target history recheck and independent Publication Review also passed.
-The package retains the stricter claim boundary required by those reviews and
-is classified as \texttt{VERIFIED\_ATTACK}. No independent human verification
-was performed or required.
+adversarial review, and fresh-context independent reproduction. The later
+targeted reassessment retained the conditional theorem but rejected its attack
+eligibility because no complete advertised verifier, honest working profile,
+or author executable was instantiated. The package is classified as a
+non-counted \texttt{CONDITIONAL\_FINDING}. No independent human verification
+was performed or required. The PDF and checksum manifest were regenerated for
+the 30 November corrective release; this source and the package reassessment
+notice carry the current classification.
 
 The final-history handoff has SHA-256 digest
 \begin{center}

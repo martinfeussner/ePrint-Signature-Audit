@@ -22,3 +22,9 @@ Audit. The human byline and the AI provenance disclosure are both retained.
 
 Implementation-only flaws, side channels, faults, toy parameters, proof gaps, generic
 distinguishers, or infeasible extrapolations are not promoted as successful attacks.
+
+Subsequent review can reclassify a published package without deleting its derivation
+or reproducibility evidence. A result that remains algebraically meaningful but no
+longer satisfies the intended-target or legitimate-verifier gate is retained as a
+`CONDITIONAL_FINDING`, removed from verified-attack totals, and accompanied by a
+dated reassessment that states the exact surviving claim and missing endpoint.

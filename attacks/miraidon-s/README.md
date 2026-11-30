@@ -7,8 +7,11 @@ MinRank coefficient vector is nonzero. Setting the coefficient vector and
 rank factors to zero, then taking `v=u`, answers both protocol branches and
 removes the advertised Fiat--Shamir guessing cost.
 
-Status: **`VERIFIED_ATTACK`.** The full-parameter attack passed technical,
-adversarial, independent-reproduction, history, and publication review.
+Status: **`VERIFIED_ATTACK` against the corrected typed-object verifier.** A
+targeted reassessment dated 2026-11-30 retained the attack while narrowing the
+endpoint claim. Literal Algorithm 6 is internally inconsistent; no author
+full-signature or wire-format verifier exists in the pinned source. See the
+[corrective reassessment](REASSESSMENT-2026-11-30.md).
 
 | Field | Result |
 |---|---|
@@ -20,24 +23,25 @@ adversarial, independent-reproduction, history, and publication review.
 | Competition history | No direct NIST or NGCC submission located; MIRA/MiRitH/Mirath and CROSS are distinct related schemes |
 | Attack | Public-key-only universal fresh-message forgery |
 | Technique | Conventional zero-witness/missing exact-membership check; no technique originality claimed |
-| Affected rows | Levels I, III, and V |
+| Affected rows | Both printed Level-I choices (`k=43` and `k=44`), plus the published Level-III and Level-V rows |
 | Signing queries | 0 |
 | Level-I forge time | 0.49 seconds |
 | Full Level-I reproduction | 4.94 seconds, including honest key generation and controls |
 | Peak RAM | 22 MiB |
 | CPU / workers | AMD EPYC Processor under KVM / 1 |
 | Layer | Design |
-| Conditions | The intended verifier with Algorithm 6's evident `c0`/`c1` aggregate correction |
-| Independent reproduction | Passed on all three rows in the checked-in standard-library implementation |
-| Verification basis | Independent implementation and reproduction plus passed technical, adversarial, history, and publication reviews |
+| Conditions | The uniquely justified corrected typed-object verifier: `c0` Merkle and `c1` flat; not literal Algorithm 6 or an author byte-level verifier |
+| Independent reproduction | Passed on both printed Level-I choices and the Level-III and Level-V rows in the checked-in standard-library implementation |
+| Verification basis | Honest and forged complete signatures passed the same corrected verifier; exact-rank and changed-message controls passed; no unchanged-author full-verifier claim |
 | Last attack-history search | 2026-10-07 |
 
 ## Impact
 
 An attacker can choose any fresh message and create a signature accepted by
-the intended ordinary verifier without a secret key, a signing oracle, hash
-grinding, or exponential computation.  The attack works for every public key
-and every published parameter row.
+the corrected typed-object verifier without a secret key, a signing oracle,
+hash grinding, or exponential computation. The algebra applies to every
+public key and tested published row. This package does not claim acceptance by
+literal Algorithm 6, an unchanged author full verifier, or an author parser.
 
 ## Why the verifier accepts
 
@@ -96,9 +100,10 @@ c0 = VerifyTree({c0_i}_{i not in I}, Proof)
 c1 = com(c1_1, ..., c1_t).
 ```
 
-The zero-witness forgery then passes.  This is the verifier behavior required
-for the honest scheme to work and is also consistent with the optimization
-text surrounding Algorithms 4--6.
+The zero-witness forgery then passes. This correction is uniquely forced at
+the typed-object level by Algorithm 4, Section 4.1, and the provenance of the
+Merkle proof. It does not determine a byte encoding, parser, or tree wire
+format, none of which the paper or pinned author source supplies.
 
 ## Reproduction
 
@@ -138,12 +143,13 @@ The checked-in `reference-output.json` records the deterministic public-key,
 message, and signature digests.  Its timing fields are machine-dependent.
 
 The independent all-row run uses a separately implemented signer, attacker,
-and verifier, forges two fresh messages at every published row, and exercises
-message-mutation and exact-rank controls:
+and verifier, covers both conflicting printed Level-I values, forges two fresh
+messages at every tested row, and exercises message-mutation and exact-rank
+controls:
 
 ```bash
 python3 attacks/miraidon-s/reproduce-all-rows.py \
-  --rows L1 L3 L5 \
+  --rows L1K43 L1 L3 L5 \
   --output attacks/miraidon-s/all-rows-result.json
 ```
 
@@ -154,11 +160,12 @@ fields are machine-dependent.
 ## Scope and repair
 
 The paper specifies the signature at the algorithm level and provides no full
-Sign/Verify implementation or byte encoding.  The reproducer instantiates the
-abstract hashes, seed path, and Merkle proof with unambiguous conventional
-encodings.  The attack is algebraic and does not depend on those choices.  It
-also passes both branches of the authors' pinned interactive proof-of-concept
-at the exact Level-I dimensions.
+Sign/Verify implementation or byte encoding. The reproducer instantiates the
+abstract hashes, seed path, and Merkle proof with conventional typed-object
+encodings. The attack is algebraic and does not depend on those choices, but
+this package makes no byte-interoperability claim. It also passes both branches
+of the authors' pinned interactive proof-of-concept at the exact Level-I
+dimensions.
 
 A verifier can block this attack by requiring exact rank `r` for every opened
 `Q`, for example by checking that both disclosed factors have rank `r`.
@@ -180,6 +187,7 @@ claim is made for noticing a missing nonzero or exact-membership check.
 - Attack paper: [PDF](paper/attack.pdf) and [LaTeX source](paper/attack.tex)
 
 Discovery, attack-history search, cryptanalysis, implementation, adversarial
-review, and independent reproduction were AI-assisted.  The independent
-reproduction used a separate specialist agent and implementation. The result
-is classified `VERIFIED_ATTACK` under the project's recorded review gates.
+review, and independent reproduction were AI-assisted. The independent
+reproduction used a separate specialist agent and implementation. Following
+the 2026-11-30 reassessment, the result remains `VERIFIED_ATTACK` only with the
+corrected-typed-verifier qualification stated above.

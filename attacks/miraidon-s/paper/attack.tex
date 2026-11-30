@@ -63,9 +63,24 @@ were produced in an AI-run audit by OpenAI Codex and purpose-built specialist
 AI agents.  OpenAI Codex generated and selected the paper title, including its
 scheme-specific wordplay.  A separately instructed fresh-context AI agent wrote an
 independent implementation and reproduced fresh forgeries at all three
-parameter rows.  The technical, adversarial, independent-reproduction,
-final-history, and publication reviews passed; this report is classified
-\texttt{VERIFIED\_ATTACK}.}}
+security levels, including both printed Level-I values of $k$.  Following the
+targeted reassessment recorded below, this report remains classified
+\texttt{VERIFIED\_ATTACK} only against the corrected typed-object verifier.}}
+\end{center}
+\vspace{0.7em}
+
+\begin{center}
+\fcolorbox{black!55}{yellow!10}{\parbox{0.92\linewidth}{\small
+\textbf{Corrective reassessment (30 November 2026).}
+The finding is retained against the uniquely justified corrected typed-object
+verifier, in which $c_0$ is the Merkle root and $c_1$ is the flat aggregate.
+Literal Algorithm~6 is internally inconsistent and does not honestly verify
+Algorithm-4 signatures. The pinned author source has no full signer,
+full-signature verifier, parser, or wire format, so this report does not claim
+unchanged-author-code or serialized-verifier acceptance. Both printed
+Level-I values, $k=43$ and $k=44$, pass honest and forged controls. The public
+primary reproducer now also contains the reassessment's generic fix for its
+support-dependent Merkle-frontier traversal defect.}}
 \end{center}
 \vspace{0.7em}
 
@@ -84,22 +99,25 @@ secret information, signing query, MinRank computation, or random-oracle
 grinding, and succeeds for every public key and message.
 
 We reproduce the complete Fiat--Shamir forgery at the Level-I, Level-III, and
-Level-V parameter rows.  A full Level-I run using an exact Algorithm-5 key
+Level-V parameter rows, including both $k=43$ and $k=44$ printed for Level I.
+A full $k=44$ Level-I run using an exact Algorithm-5 key
 took 0.49 seconds for the forgery and 4.94 seconds including key generation,
 honest signing, and controls.  A separate implementation reproduced two
 fresh forgeries at every parameter row.  An exact-rank check rejects every
 forgery and preserves honest signatures.  The result was AI-discovered and
 independently AI-reproduced and passed the project's technical, history, and
-publication-review gates.
+publication-review gates. These are audit-authored typed-object verifiers;
+the target supplies no complete author verifier or wire format.
 No originality claim is made for the general technique of detecting a
 missing nondegeneracy or relation-membership check.
 \end{abstract}
 
 \noindent\fcolorbox{black!45}{black!4}{\parbox{0.94\textwidth}{
-\textbf{Result status.} Practical full-parameter design attack: universal
-fresh-message forgery with zero signing queries.  Discovery, cryptanalysis,
-implementation, adversarial review, and independent reproduction were
-AI-assisted.  The result is classified \texttt{VERIFIED\_ATTACK}.}}
+\textbf{Result status.} Practical full-parameter design attack against the
+uniquely justified corrected typed-object verifier: universal fresh-message
+forgery with zero signing queries. Discovery, cryptanalysis, implementation,
+adversarial review, and independent reproduction were AI-assisted. The result
+is classified \texttt{VERIFIED\_ATTACK} with that endpoint qualification.}}
 
 \section{Introduction}
 
@@ -122,10 +140,11 @@ Our contributions are as follows.
   for every nonzero first challenge.  It yields a universal public-key-only
   forgery after the same seed-tree, Merkle-tree, and Fiat--Shamir processing
   used by an honest signature.
-  \item We validate the attack on all three published parameter rows using
-  independent implementations, an exact Algorithm-5 Level-I key, honest and
-  changed-message controls, an exact-rank-hardened verifier, and the authors'
-  pinned interactive proof-of-concept.
+  \item We validate the attack at all three published security levels,
+  including both conflicting printed Level-I values $k=43$ and $k=44$, using
+  independent implementations, exact Algorithm-5-style Level-I keys, honest
+  and changed-message controls, an exact-rank-hardened verifier, and the
+  authors' pinned interactive proof-of-concept.
   \item We give a concrete repair: check $\rank(Q)=r$ in every opened
   branch-zero response (or equivalently require both factors to have rank
   $r$), state a nondegenerate witness relation, correct the aggregate checks
@@ -242,7 +261,8 @@ these rows.  These estimates do not apply to the verifier-acceptance flaw.
 \toprule
 Level & $q$ & $m$ & $n$ & $k$ & $r$ & $t$ & $w$ & $\log_2$ cost \\
 \midrule
-I   & 127 & 10 & 10 & 44 & 4 & 180 & 121 & 128.29 \\
+I (Table 1) & 127 & 10 & 10 & 43 & 4 & 180 & 121 & 128.29 \\
+I (Tables 2--3) & 127 & 10 & 10 & 44 & 4 & 180 & 121 & 128.29 \\
 III & 257 & 12 & 12 & 45 & 6 & 317 & 248 & 192.05 \\
 V   & 509 & 13 & 13 & 50 & 7 & 512 & 435 & 256.14 \\
 \bottomrule
@@ -268,10 +288,13 @@ required by the signing algorithm and the surrounding optimization text:
   c_1 = \Com(c_{1,1},\ldots,c_{1,t}).
   \label{eq:aggregatefix}
 \end{equation}
-Honest controls pass this corrected verifier.  The attack below passes the
-same verifier.  It is therefore independent of the aggregate-check
-transcription error, but the scope of our conclusion is necessarily the
-intended, executable verifier rather than literal Algorithm~6.
+Honest controls pass this corrected verifier. The attack below passes the
+same verifier. The correction is uniquely determined at the typed-object
+level by Algorithm~4, Section~4.1, and the provenance of the proof; the paper
+does not determine a byte encoding, parser, or tree wire format. The attack is
+therefore independent of the aggregate-check transcription error, but the
+scope of our conclusion is the corrected abstract verifier rather than
+literal Algorithm~6 or unchanged author full-signature code.
 
 \section{The zero-witness forgery}
 
@@ -413,7 +436,8 @@ generated attacker-chosen messages.}
 \toprule
 Level & $b=0$ & $b=1$ & time (s) & fresh 1 & fresh 2 & changed & rank fix & honest \\
 \midrule
-I   & 59 & 121 & 2.684  & pass & pass & reject & reject & pass \\
+I ($k=43$) & 59 & 121 & 1.611 & pass & pass & reject & reject & pass \\
+I ($k=44$) & 59 & 121 & 2.684 & pass & pass & reject & reject & pass \\
 III & 69 & 248 & 7.329  & pass & pass & reject & reject & pass \\
 V   & 77 & 435 & 17.256 & pass & pass & reject & reject & pass \\
 \bottomrule
@@ -430,7 +454,7 @@ the honest controls opened matrices of ranks $4$, $6$, and $7$ respectively.
 \subsection{Primary exact-key experiment}
 
 The primary dependency-free Python implementation instantiated the natural
-Algorithm-5 generator at the exact Level-I row
+Algorithm-5 generator at the $k=44$ Level-I row
 $(127,10,10,44,4,180,121)$.  With deterministic test randomness, key
 generation solved the 44-equation/43-ratio system after 199 attempts,
 reconstructed the specified 16-element compressed public-key tail, and
@@ -457,10 +481,13 @@ the complete signature system: finite-field and matrix arithmetic, valid
 target-shaped keys, seed expansion, compressed seed disclosure, Merkle
 multiproofs, both Fiat--Shamir stages, an honest signer, the attacker, and the
 corrected verifier.  It generated two accepted fresh forgeries at each of the
-three rows, for an observed $6/6$ full-signature acceptance rate.  All
+three levels and both Level-I values, for an observed $8/8$ fresh-forgery
+acceptance rate. All
 changed-message replays failed; all exact-rank controls rejected the
-forgeries and accepted the honest signatures.  The all-row run took 27.38
-seconds and 35,328 KiB peak resident memory on one worker.
+forgeries and accepted the honest signatures. The original three-row all-row
+run took 27.38 seconds and 35,328 KiB peak resident memory on one worker; the
+added $k=43$ check is reported as a correctness control, not a replacement
+benchmark.
 
 A second independent Level-I implementation serialized a public key, an
 honest signature, two fresh zero-witness forgeries, a nonzero-$v$ variant, and
@@ -538,14 +565,21 @@ key, message, and signature digests; timing fields are machine-dependent.
 
 The target paper specifies the signature at the algorithm level but does not
 provide a complete Sign/Verify implementation, byte encoding, concrete
-Fiat--Shamir expansion, or tree encoding.  The reproductions therefore use
-unambiguous, domain-separated SHAKE256-based reference encodings and ordinary
-binary tree constructions.  This is a limitation for byte-for-byte
-interoperability, not for the algebraic result: both branches receive the
-same matrix before hashing, and the attacker knows every tree and commitment
-opening.  Two implementations with different framing and tree code reached
-the same result, and the interactive branch identity passed in the pinned
-source.
+Fiat--Shamir expansion, or tree encoding. The reproductions therefore use
+domain-separated SHAKE256-based typed-object reference encodings and ordinary
+binary tree constructions. This leaves byte interoperability and parser
+behavior untested, but it does not alter the algebraic identity: both branches
+receive the same matrix before hashing, and the attacker knows every tree and
+commitment opening. Two implementations with different framing and tree code
+reached the same result, and the interactive branch identity passed in the
+pinned source.
+
+The original primary reproducer used a bottom-up Merkle multiproof traversal
+that could lose a required frontier node for some valid challenge supports.
+The public program now uses the reassessment's generic recursive traversal,
+with the same leaves, padding, proof map, and parent hash for honest and forged
+signatures. The original deterministic $k=44$ evidence was unaffected; the
+separately written all-row verifier did not share this implementation defect.
 
 The experimental timings are reproducibility measurements rather than
 optimized benchmarks.  The exact Algorithm-5 run used one deterministic key
@@ -573,7 +607,7 @@ Cryptanalysis & Codex and specialist AI agents \\
 Implementation and experiments & AI-generated and AI-run \\
 Adversarial review & Separate AI agent \\
 Independent reproduction & Fresh-context AI agents and independent code \\
-Verified classification & Technical, adversarial, history, and publication reviews passed \\
+Verified classification & Retained for the corrected typed-object verifier after targeted reassessment \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -583,13 +617,16 @@ reviews.
 
 \section{Conclusion}
 
-Miraidon-S version~4 accepts a rank-zero factorization in a protocol whose
+Miraidon-S version~4's corrected typed-object verifier accepts a rank-zero
+factorization in a protocol whose
 soundness argument requires exact rank $r$.  The all-zero coefficient vector
 therefore gives the forger one prechallenge transcript that answers every
 first challenge and both second-challenge branches.  Parallel repetition,
 fixed-weight challenges, Fiat--Shamir hashing, and tree compression preserve
 rather than remove this identity.  The resulting attack is a practical,
-public-key-only fresh-message forgery against every published parameter row.
+public-key-only fresh-message forgery at every tested published row, including
+both printed Level-I values. This conclusion is not a claim about literal
+Algorithm~6, unchanged author full-signature code, or an author wire parser.
 An exact-rank verifier check blocks the demonstrated forgery, but the relation,
 verification algorithm, and soundness proof should be repaired together.
 

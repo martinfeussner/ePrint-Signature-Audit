@@ -39,10 +39,12 @@ README_HEADINGS = (
     "# ePrint Signature Audit",
     "## Dashboard",
     "## Practical design attacks",
+    "## Conditional and algebraic findings",
     "## Known attack exclusions",
     "## Completed audits without a practical attack",
     "### Audit summaries",
     "## Verified attack summaries",
+    "## Conditional finding summaries",
 )
 README_DASHBOARD_METRICS = (
     "Schemes identified",
@@ -50,9 +52,9 @@ README_DASHBOARD_METRICS = (
     "Schemes audited",
     "No practical attack found",
     "Verified and independently reproduced practical design attacks",
+    "Conditional findings retained but not counted as verified attacks",
 )
 README_ATTACK_ORDER = (
-    "d-james",
     "miraidon-s",
     "bittersweet",
     "poulakis-rolland-v2",
@@ -61,7 +63,6 @@ README_ATTACK_ORDER = (
     "glyph",
     "tot",
     "full-distance-syndrome-decoding",
-    "higher-bit-approx-isis",
     "ssd",
     "hppk-ds",
     "jevil",
@@ -72,6 +73,12 @@ README_ATTACK_ORDER = (
     "bls-2p-aiso-as",
     "cube",
     "dss-ms",
+)
+README_CONDITIONAL_ORDER = (
+    "d-james",
+    "higher-bit-approx-isis",
+    "constant-size-lrs",
+    "sphinx-in-the-head",
 )
 README_EXCLUSION_ORDER = (
     "ATLAS",
@@ -166,6 +173,7 @@ GIT_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
 STATES = {
     "VERIFIED_ATTACK",
+    "CONDITIONAL_FINDING",
     "AUDITED_NO_PRACTICAL_ATTACK",
     "QUEUED",
     "KNOWN_ATTACK_EXCLUDED",
@@ -173,7 +181,8 @@ STATES = {
     "DUPLICATE_ACTIVE_AUDIT",
 }
 ATTACK_STATES = {"VERIFIED_ATTACK"}
-AUDITED_STATES = ATTACK_STATES | {"AUDITED_NO_PRACTICAL_ATTACK"}
+PUBLISHED_FINDING_STATES = ATTACK_STATES | {"CONDITIONAL_FINDING"}
+AUDITED_STATES = PUBLISHED_FINDING_STATES | {"AUDITED_NO_PRACTICAL_ATTACK"}
 
 CSV_FIELDS = [
     "scheme",
@@ -438,7 +447,8 @@ def require_markdown_parser(reporter: Reporter) -> bool:
 def validate_readme_rendered_structure(
     contents: str,
     negative_count: int,
-    attack_count: int,
+    verified_count: int,
+    conditional_count: int,
     exclusion_count: int,
     reporter: Reporter,
 ) -> None:
@@ -493,13 +503,18 @@ def validate_readme_rendered_structure(
         table,
         heading("h2", README_HEADINGS[3][3:]),
         paragraph,
-        bullet_list,
-        heading("h2", README_HEADINGS[4][3:]),
         table,
-        heading("h3", README_HEADINGS[5][4:]),
+        heading("h2", README_HEADINGS[4][3:]),
+        paragraph,
+        bullet_list,
+        heading("h2", README_HEADINGS[5][3:]),
+        table,
+        heading("h3", README_HEADINGS[6][4:]),
         *([paragraph] * negative_count),
-        heading("h2", README_HEADINGS[6][3:]),
-        *([paragraph] * (attack_count + 1)),
+        heading("h2", README_HEADINGS[7][3:]),
+        *([paragraph] * verified_count),
+        heading("h2", README_HEADINGS[8][3:]),
+        *([paragraph] * (conditional_count + 1)),
     ]
     if blocks != expected:
         reporter.fail(
@@ -949,11 +964,44 @@ def validate_attack(
                     if field in attack and attack[field] != catalog_item.get(field):
                         reporter.fail(f"{label}.{field} disagrees with the catalog")
                 status = catalog_item.get("status")
-                if status not in ATTACK_STATES:
+                if status not in PUBLISHED_FINDING_STATES:
                     reporter.fail(
                         f"{label}: catalog status for {eprint_id} must be one of "
-                        f"{sorted(ATTACK_STATES)}, got {status!r}"
+                        f"{sorted(PUBLISHED_FINDING_STATES)}, got {status!r}"
                     )
+                if status == "CONDITIONAL_FINDING":
+                    expected = {
+                        "publication_status": "CONDITIONAL_FINDING",
+                        "attack_counted": False,
+                        "counts_as_verified_attack": False,
+                        "verified_attack": False,
+                        "conditional_finding": True,
+                        "candidate_only": True,
+                        "reassessment_status": "CONDITIONAL_FINDING",
+                    }
+                    for field, value in expected.items():
+                        if attack.get(field) != value:
+                            reporter.fail(
+                                f"{label}.{field} must be {value!r} for a "
+                                "conditional finding"
+                            )
+                    parse_date(
+                        attack.get("reassessment_date"),
+                        f"{label}.reassessment_date",
+                        reporter,
+                    )
+                    report_name = attack.get("reassessment_report")
+                    if not is_nonempty_string(report_name) or not (
+                        attack_dir / str(report_name)
+                    ).is_file():
+                        reporter.fail(
+                            f"{label}.reassessment_report must name a present file"
+                        )
+                elif status == "VERIFIED_ATTACK" and "publication_status" in attack:
+                    if attack.get("publication_status") != "VERIFIED_ATTACK":
+                        reporter.fail(
+                            f"{label}.publication_status must match VERIFIED_ATTACK"
+                        )
 
     if (attack_dir / "reference-output.json").is_file():
         validate_reference_output(attack_dir, attack, reporter)
@@ -980,7 +1028,8 @@ def validate_readme_layout(
     validate_readme_rendered_structure(
         contents,
         sum(item.get("status") == "AUDITED_NO_PRACTICAL_ATTACK" for item in catalog),
-        len(attacks_by_identity),
+        sum(item.get("status") == "VERIFIED_ATTACK" for item in catalog),
+        sum(item.get("status") == "CONDITIONAL_FINDING" for item in catalog),
         sum(item.get("status") == "KNOWN_ATTACK_EXCLUDED" for item in catalog),
         reporter,
     )
@@ -1093,10 +1142,6 @@ def validate_readme_layout(
         README_ATTACK_TABLE_HEADER,
     )
     attack_link = re.compile(r"^\[[^\]\n]+\]\(attacks/([a-z0-9-]+)/\)$")
-    expected_attack_ids = {
-        path.name: identity[0]
-        for identity, path in attacks_by_identity.items()
-    }
     attack_catalog_by_dir = {
         path.name: next(
             (
@@ -1108,6 +1153,11 @@ def validate_readme_layout(
             None,
         )
         for identity, path in attacks_by_identity.items()
+    }
+    expected_attack_ids = {
+        directory: str(item.get("eprint_id"))
+        for directory, item in attack_catalog_by_dir.items()
+        if item is not None and item.get("status") == "VERIFIED_ATTACK"
     }
     observed_attack_dirs: list[str] = []
     for index, row in enumerate(attack_rows, 1):
@@ -1159,11 +1209,84 @@ def validate_readme_layout(
             "order and append future attacks at the end"
         )
 
-    verified_section = section(README_HEADINGS[6], None)
-    if verified_section and verified_section[-1] == README_FOOTER:
-        verified_section = verified_section[:-1]
-        while verified_section and not verified_section[-1].strip():
-            verified_section.pop()
+    conditional_block = section(README_HEADINGS[3], README_HEADINGS[4])
+    conditional_header = "| " + " | ".join(README_ATTACK_TABLE_HEADER) + " |"
+    try:
+        conditional_table_start = conditional_block.index(conditional_header)
+    except ValueError:
+        reporter.fail(
+            "README.md Conditional and algebraic findings must contain the "
+            "standard finding table"
+        )
+        conditional_table_start = len(conditional_block)
+    conditional_intro = conditional_block[:conditional_table_start]
+    while conditional_intro and not conditional_intro[-1].strip():
+        conditional_intro.pop()
+    if len(paragraph_blocks(conditional_intro)) != 1:
+        reporter.fail(
+            "README.md Conditional and algebraic findings must retain one lead "
+            "paragraph"
+        )
+    conditional_rows = table_cells(
+        conditional_block[conditional_table_start:],
+        "Conditional and algebraic findings",
+        README_ATTACK_TABLE_HEADER,
+    )
+    expected_conditional_ids = {
+        directory: str(item.get("eprint_id"))
+        for directory, item in attack_catalog_by_dir.items()
+        if item is not None and item.get("status") == "CONDITIONAL_FINDING"
+    }
+    observed_conditional_dirs: list[str] = []
+    for index, row in enumerate(conditional_rows, 1):
+        match = attack_link.fullmatch(row[0])
+        if match is None:
+            reporter.fail(
+                f"README.md Conditional findings row {index} must begin with "
+                "one linked attack directory"
+            )
+            continue
+        directory = match.group(1)
+        observed_conditional_dirs.append(directory)
+        display_label = row[0][1 : row[0].index("](")]
+        catalog_item = attack_catalog_by_dir.get(directory)
+        if catalog_item is None or not readme_label_matches(
+            display_label, accepted_readme_labels(catalog_item)
+        ):
+            reporter.fail(
+                f"README.md Conditional findings row {index} label "
+                f"{display_label!r} does not match attack {directory!r}"
+            )
+        eprint_match = re.match(r"^([0-9]{4}/[0-9]+)\b", row[1])
+        expected_id = expected_conditional_ids.get(directory)
+        if (
+            eprint_match is None
+            or expected_id is None
+            or not readme_eprint_matches(eprint_match.group(1), expected_id)
+        ):
+            reporter.fail(
+                f"README.md Conditional findings row {index} for {directory!r} "
+                f"does not match catalog ePrint {expected_id!r}"
+            )
+        if row[7] != "Conditional finding; not counted as verified attack":
+            reporter.fail(
+                f"README.md Conditional findings row {index} must retain the "
+                "non-counted conditional status"
+            )
+    if len(observed_conditional_dirs) != len(set(observed_conditional_dirs)):
+        reporter.fail("README.md Conditional findings table repeats a directory")
+    if set(observed_conditional_dirs) != set(expected_conditional_ids):
+        reporter.fail(
+            "README.md Conditional findings table must contain every conditional "
+            f"directory exactly once: found {sorted(set(observed_conditional_dirs))}, "
+            f"expected {sorted(expected_conditional_ids)}"
+        )
+    if observed_conditional_dirs != list(README_CONDITIONAL_ORDER):
+        reporter.fail(
+            "README.md Conditional findings must preserve the established row order"
+        )
+
+    verified_section = section(README_HEADINGS[7], README_HEADINGS[8])
     verified_blocks = paragraph_blocks(verified_section)
     verified_summary_dirs: list[str] = []
     for index, block in enumerate(verified_blocks, 1):
@@ -1186,7 +1309,37 @@ def validate_readme_layout(
             "must retain the same identity order"
         )
 
-    exclusion_block = section(README_HEADINGS[3], README_HEADINGS[4])
+    conditional_summary_section = section(README_HEADINGS[8], None)
+    if conditional_summary_section and conditional_summary_section[-1] == README_FOOTER:
+        conditional_summary_section = conditional_summary_section[:-1]
+        while (
+            conditional_summary_section
+            and not conditional_summary_section[-1].strip()
+        ):
+            conditional_summary_section.pop()
+    conditional_summary_blocks = paragraph_blocks(conditional_summary_section)
+    conditional_summary_dirs: list[str] = []
+    for index, block in enumerate(conditional_summary_blocks, 1):
+        lead, _ = parsed_attack_links(block)
+        if lead is None:
+            continue
+        display_label, directory = lead
+        conditional_summary_dirs.append(directory)
+        catalog_item = attack_catalog_by_dir.get(directory)
+        if catalog_item is None or not readme_label_matches(
+            display_label, accepted_readme_labels(catalog_item)
+        ):
+            reporter.fail(
+                f"README.md Conditional finding summary {index} label "
+                f"{display_label!r} does not match attack {directory!r}"
+            )
+    if observed_conditional_dirs != conditional_summary_dirs:
+        reporter.fail(
+            "README.md Conditional findings rows and summaries must retain the "
+            "same identity order"
+        )
+
+    exclusion_block = section(README_HEADINGS[4], README_HEADINGS[5])
     first_bullet = next(
         (index for index, line in enumerate(exclusion_block) if line.startswith("- ")),
         None,
@@ -1272,7 +1425,7 @@ def validate_readme_layout(
         )
 
     audit_rows = table_cells(
-        section(README_HEADINGS[4], README_HEADINGS[5]),
+        section(README_HEADINGS[5], README_HEADINGS[6]),
         "Completed audits without a practical attack",
         README_AUDIT_TABLE_HEADER,
     )
@@ -1330,7 +1483,7 @@ def validate_readme_layout(
         )
 
     audit_summary_blocks = paragraph_blocks(
-        section(README_HEADINGS[5], README_HEADINGS[6])
+        section(README_HEADINGS[6], README_HEADINGS[7])
     )
     audit_summary_lead = re.compile(
         r"^(?P<label>.+?)\s+\(ePrint\s+(?P<eprint>[0-9]{4}/[0-9]+)\b",
@@ -1421,7 +1574,10 @@ def validate_dashboard(
             item.get("status") == "AUDITED_NO_PRACTICAL_ATTACK" for item in catalog
         ),
         "verified and independently reproduced practical design attacks": sum(
-            item.get("independent_reproduction") is True for item in attacks
+            item.get("status") == "VERIFIED_ATTACK" for item in catalog
+        ),
+        "conditional findings retained but not counted as verified attacks": sum(
+            item.get("status") == "CONDITIONAL_FINDING" for item in catalog
         ),
     }
     required = {
@@ -1430,6 +1586,7 @@ def validate_dashboard(
         "schemes audited",
         "no practical attack found",
         "verified and independently reproduced practical design attacks",
+        "conditional findings retained but not counted as verified attacks",
     }
     missing = sorted(required - dashboard.keys())
     if missing:
@@ -1455,6 +1612,7 @@ def validate_readme_summary_structure(
 
     audit_marker = "### Audit summaries\n"
     verified_marker = "\n## Verified attack summaries\n"
+    conditional_marker = "\n## Conditional finding summaries\n"
     footer_marker = "\nSee [methodology]"
     if contents.count(audit_marker) != 1:
         reporter.fail("README.md must contain exactly one Audit summaries heading")
@@ -1462,13 +1620,22 @@ def validate_readme_summary_structure(
     if contents.count(verified_marker) != 1:
         reporter.fail("README.md must contain exactly one Verified attack summaries heading")
         return
+    if contents.count(conditional_marker) != 1:
+        reporter.fail("README.md must contain exactly one Conditional finding summaries heading")
+        return
 
-    before_verified, verified_and_footer = contents.split(verified_marker, 1)
+    before_verified, verified_and_conditional = contents.split(verified_marker, 1)
     audit_text = before_verified.split(audit_marker, 1)[1]
-    if footer_marker not in verified_and_footer:
+    if conditional_marker not in verified_and_conditional:
+        reporter.fail("README.md is missing conditional summaries after verified summaries")
+        return
+    verified_text, conditional_and_footer = verified_and_conditional.split(
+        conditional_marker, 1
+    )
+    if footer_marker not in conditional_and_footer:
         reporter.fail("README.md is missing the methodology footer after attack summaries")
         return
-    verified_text = verified_and_footer.split(footer_marker, 1)[0]
+    conditional_text = conditional_and_footer.split(footer_marker, 1)[0]
 
     def paragraphs(section: str) -> list[str]:
         return [part.strip() for part in re.split(r"\n[ \t]*\n", section.strip()) if part.strip()]
@@ -1538,7 +1705,15 @@ def validate_readme_summary_structure(
         )
 
     verified_blocks = paragraphs(verified_text)
-    expected_dirs = {path.name for path in attacks_by_identity.values()}
+    status_by_identity = {
+        (str(item.get("eprint_id")), str(item.get("scheme"))): item.get("status")
+        for item in catalog
+    }
+    expected_dirs = {
+        path.name
+        for identity, path in attacks_by_identity.items()
+        if status_by_identity.get(identity) == "VERIFIED_ATTACK"
+    }
     if len(verified_blocks) != len(expected_dirs):
         reporter.fail(
             "README.md Verified attack summaries must contain exactly one paragraph "
@@ -1570,7 +1745,9 @@ def validate_readme_summary_structure(
         )
 
     expected_id_by_dir = {
-        path.name: identity[0] for identity, path in attacks_by_identity.items()
+        path.name: identity[0]
+        for identity, path in attacks_by_identity.items()
+        if status_by_identity.get(identity) == "VERIFIED_ATTACK"
     }
     for index, (block, directory) in enumerate(zip(verified_blocks, observed_dirs), 1):
         eprint_ids = re.findall(r"\bePrint\s+([0-9]{4}/[0-9]+)\b", block)
@@ -1583,6 +1760,67 @@ def validate_readme_summary_structure(
             reporter.fail(
                 f"README.md Verified attack summary {index} for {directory!r} must "
                 f"refer only to ePrint {expected_id}; found {eprint_ids}"
+            )
+
+    conditional_blocks = paragraphs(conditional_text)
+    expected_conditional_dirs = {
+        path.name
+        for identity, path in attacks_by_identity.items()
+        if status_by_identity.get(identity) == "CONDITIONAL_FINDING"
+    }
+    if len(conditional_blocks) != len(expected_conditional_dirs):
+        reporter.fail(
+            "README.md Conditional finding summaries must contain exactly one "
+            f"paragraph per conditional directory: found {len(conditional_blocks)}, "
+            f"expected {len(expected_conditional_dirs)}"
+        )
+    check_compact_blocks(
+        conditional_blocks, "Conditional finding summaries", 40, 180
+    )
+    observed_conditional_dirs: list[str] = []
+    for index, block in enumerate(conditional_blocks, 1):
+        lead, links = parsed_attack_links(block)
+        if lead is None:
+            reporter.fail(
+                f"README.md Conditional finding summary {index} must begin with "
+                "one attacks/<directory>/ link"
+            )
+        if len(links) != 1:
+            reporter.fail(
+                f"README.md Conditional finding summary {index} must contain "
+                f"exactly one attack-directory link; found {links}"
+            )
+        if lead is not None:
+            observed_conditional_dirs.append(lead[1])
+    if len(observed_conditional_dirs) != len(set(observed_conditional_dirs)):
+        reporter.fail("README.md Conditional summaries repeat an attack directory")
+    if set(observed_conditional_dirs) != expected_conditional_dirs:
+        reporter.fail(
+            "README.md Conditional summary directories differ from conditional "
+            f"packages: found {sorted(set(observed_conditional_dirs))}, "
+            f"expected {sorted(expected_conditional_dirs)}"
+        )
+    conditional_id_by_dir = {
+        path.name: identity[0]
+        for identity, path in attacks_by_identity.items()
+        if status_by_identity.get(identity) == "CONDITIONAL_FINDING"
+    }
+    for index, (block, directory) in enumerate(
+        zip(conditional_blocks, observed_conditional_dirs), 1
+    ):
+        eprint_ids = re.findall(r"\bePrint\s+([0-9]{4}/[0-9]+)\b", block)
+        expected_id = conditional_id_by_dir.get(directory)
+        if (
+            expected_id is None
+            or not eprint_ids
+            or any(
+                readme_eprint_matches(value, expected_id) is False
+                for value in eprint_ids
+            )
+        ):
+            reporter.fail(
+                f"README.md Conditional finding summary {index} for {directory!r} "
+                f"must refer only to ePrint {expected_id}; found {eprint_ids}"
             )
 
 
@@ -1637,7 +1875,7 @@ def main() -> int:
 
     for item in catalog:
         if (
-            item.get("status") in ATTACK_STATES
+            item.get("status") in PUBLISHED_FINDING_STATES
             and (str(item.get("eprint_id")), str(item.get("scheme")))
             not in attacks_by_identity
         ):
@@ -1657,7 +1895,10 @@ def main() -> int:
         return 1
     print(
         f"Metadata validation passed: {len(catalog)} catalog entries, "
-        f"{len(attack_records)} published attack(s)."
+        f"{sum(item.get('status') == 'VERIFIED_ATTACK' for item in catalog)} "
+        "verified attack(s), "
+        f"{sum(item.get('status') == 'CONDITIONAL_FINDING' for item in catalog)} "
+        "conditional finding(s)."
     )
     return 0
 

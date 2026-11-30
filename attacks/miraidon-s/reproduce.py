@@ -376,26 +376,34 @@ def verify_merkle(
     proof: dict[tuple[int, int], bytes],
     leaf_count: int,
 ) -> bytes | None:
+    """Reconstruct the root from known leaves and supplied subtrees.
+
+    The original bottom-up traversal could lose a required frontier node for
+    some valid challenge supports.  This recursive traversal uses the same
+    tree, padding, and proof format for honest and forged signatures.
+    """
     size = 1 << (leaf_count - 1).bit_length()
-    current = dict(known_leaves)
-    for i in range(leaf_count, size):
-        current[i] = hash_parts(b"merkle-padding", encode_int(i))
     levels = size.bit_length() - 1
-    for level in range(levels):
-        parents: dict[int, bytes] = {}
-        for index in sorted(current):
-            sibling = index ^ 1
-            sibling_hash = current.get(sibling, proof.get((level, sibling)))
-            if sibling_hash is None:
-                return None
-            left, right = (current[index], sibling_hash) if index % 2 == 0 else (sibling_hash, current[index])
-            parent = merkle_parent(left, right)
-            parent_index = index // 2
-            if parent_index in parents and parents[parent_index] != parent:
-                return None
-            parents[parent_index] = parent
-        current = parents
-    return current.get(0)
+
+    def node(level: int, index: int) -> bytes:
+        if level == 0 and index in known_leaves:
+            return known_leaves[index]
+        supplied = proof.get((level, index))
+        if supplied is not None:
+            return supplied
+        if level == 0:
+            if leaf_count <= index < size:
+                return hash_parts(b"merkle-padding", encode_int(index))
+            raise KeyError((level, index))
+        return merkle_parent(
+            node(level - 1, 2 * index),
+            node(level - 1, 2 * index + 1),
+        )
+
+    try:
+        return node(levels, 0)
+    except KeyError:
+        return None
 
 
 def make_signature(

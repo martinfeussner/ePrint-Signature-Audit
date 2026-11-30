@@ -1,9 +1,12 @@
-# Constant-Size LRS: adaptive ring-permutation forgery
+# Constant-Size LRS: adaptive ring-permutation algebraic candidate
 
-> **VERIFIED ATTACK.** The paper/profile, fresh-context reproduction,
-> adversarial-result, final exact-target history, and independent AI
-> publication-package review gates passed with all ten binding qualifications
-> preserved.
+> **POST-PUBLICATION REASSESSMENT — 30 NOVEMBER 2026.** This package is a
+> **non-counted verified algebraic candidate**, published as a
+> `CONDITIONAL_FINDING`, not a verified attack. The
+> adaptive-ring missing-coefficient algebra survives review, but no complete
+> LRS signature, full-verifier acceptance, or formal scoped-linkability-game
+> violation was demonstrated. See
+> [`REASSESSMENT-2026-11-30.md`](REASSESSMENT-2026-11-30.md).
 
 | Field | Value |
 |---|---|
@@ -12,30 +15,36 @@
 | Scheme authors | Min Xie, Zhengzhou Tu, Man Ho Au, Junbin Fang, Xuan Wang, and Zoe Lin Jiang |
 | Family | Pairing-based scoped linkable ring signature using ccGro16, CPlink, and optimized KZG-backed set membership |
 | Competition history | None located; the paper is the ACM CCS 2025 full version |
-| Result | Zero-signing-query fresh-message false-membership forgery at the full paper profile |
+| Result | Verified full-profile coefficient-vector construction for the optimized SMA layer; complete fresh-message LRS forgery not demonstrated |
 | Technique | Adapt the ordered ring after the base SMA challenges by orienting 254 honest KGO key pairs, cancelling the sole unavailable SRS coefficient |
 | Technique originality | No general technique novelty claimed; the contribution is the concrete application to this scheme's transcript and Equation 15 |
 | Affected parameters | Authors' BN254 evaluation: BabyJubJub/MiMC91, `n=m=1024`, ccGro16, CPlink, optimized KZG-backed SMA |
-| Signing queries | 0 |
+| Signing queries | 0 in the algebraic candidate model |
 | Measured independent replay | 63.85 s wall, 24,576 KiB peak RSS, one worker, for the deterministic Python paper model only |
 | CPU/workers | AMD EPYC Processor under KVM (64 vCPUs available); the run used one Python worker and one thread |
-| Design level | Yes; it uses only the revision-2 paper interface and honest KGO public keys |
+| Design level | The candidate targets revision-2 design algebra, but the complete-attack publication gate is not met |
 | Condition | The adversary chooses the final ordering of an ad-hoc ring after the base commitments, as the paper API and security game permit |
-| Independent reproduction | PASS for ordinary and `python -O` full-row runs; independently validated evidence |
-| Execution boundary | SMA Equation 15 and KZG Equation 17 executed exactly; ccGro16/CPlink composed by honest-witness correctness, not emitted proof objects |
+| Independent reproduction | PASS for the deterministic coefficient-vector replay and evidence validation only |
+| Execution boundary | Formal SMA Equation 15 and KZG Equation 17 identities replayed; no BN254 SMA/KZG group proof, `C'`, ccGro16 proof, CPlink proof, complete signature, serialization, or full-verifier run |
+| Project count | No; `publication_status=CONDITIONAL_FINDING`, `candidate_only=true`, `attack_counted=false`, and `counts_as_verified_attack=false` |
 | AI provenance | AI-assisted cryptanalysis, implementation, review coordination, reproduction, and writing; Daybreak Blue at ultra reasoning; separate adversarial review PASS |
 | Human verification | Not performed and not required by the project |
 | Last attack-history search | 23 October 2026; final exact-target recheck PASS |
 
 ## Impact
 
-An attacker generates a valid key that is not in a ring of 1,024 honest KGO
-public keys and produces a paper-level signature on a fresh message that the
-ordinary three-component verification relation accepts. The attacker uses its
-outside secret only for the honest ccGro16 and CPlink relations. The forged
-component is the set-membership argument: it asserts that the outside hashed
-key belongs to the ring when it does not. No signing-oracle query, ring secret,
-setup trapdoor, malformed ring element, or exhaustive search is used.
+The replay verifies a substantial algebraic weakness in the optimized SMA
+layer. At `n=m=1024`, an outside key absent from the final ring can be paired
+with formal public-SRS coefficient vectors that cancel the sole unavailable
+coefficient and satisfy the displayed SMA/KZG identities. It uses no signing
+query, ring secret, setup trapdoor, malformed ring element, or exhaustive
+search.
+
+That is not yet a complete LRS forgery. The package does not instantiate the
+required BN254 group objects, `C'`, ccGro16 or CPlink proofs, complete
+signature tuple, or 687-byte serialization, and it does not obtain acceptance
+from an unchanged author verifier or a demonstrably faithful complete paper
+verifier. The result therefore does not count as a project attack.
 
 ## Attack at a glance
 
@@ -59,13 +68,14 @@ orientations and makes `E=0`. The final ring is only a permutation of the
 fixed honest-key multiset, while `phi_star` remains absent.
 
 The later KZG challenge does include the final ordered ring. That does not
-repair the earlier omission: once the orientation has cancelled the missing
-coefficient, the attacker computes the KZG commitments and opening honestly
-for that final ring.
+repair the earlier omission: after the orientation cancels the missing
+coefficient, the formal KZG commitments and quotient identity can be computed
+for that final ring. The retained replay establishes this at the coefficient
+level, not by constructing actual pairing-library proof objects.
 
 ## Exact scope
 
-The attack and retained run cover the paper's claimed full evaluation row
+The candidate and retained run cover the paper's claimed full evaluation row
 `eprint-2025-1174-v2-bn254-babyjubjub-mimc91-n1024-m1024`. Every ring entry is
 an exact BabyJubJub/MiMC91 KGO output and all 1,024 hashes are distinct. Exactly
 254 nonzero coefficients use uncorrupted entries, and the attacker key is not
@@ -74,17 +84,14 @@ attacker starts a new transcript in that event. Equal hashes within a selected
 pair are detectable and require replacing that pair; this is negligible under
 the paper's hash assumptions.
 
-The reproducer executes the complete SMA polynomial identity in Equation 15
-and the ring-bound KZG quotient identity in Equation 17 at the full row. It
-checks that the attacker knows a valid outside secret satisfying the ccGro16
-relation and matching openings satisfying CPlink, so the ordinary honest
-provers can produce those components by correctness. It does **not** emit
-ccGro16 or CPlink group proofs. The authors publish a partial benchmark and
-reference implementation, but we located no complete external LRS verifier,
-outer 687-byte codec, or known-answer test in the published artifact.
-Accordingly, this package makes no
-byte-level author-verifier, codec, KAT, or complete author-source execution
-claim.
+The reproducer validates formal SMA Equation 15 and KZG Equation 17 identities
+at the full row, under the intended repair of the printed malformed `P_t` and
+a consistent message-tag transcript. It checks the outside-secret and
+common-opening relations only as Boolean composition predicates. Those
+predicates are not ccGro16/CPlink proof generation or verification, and the
+internal `ordinary_accept` flag is not ordinary-verifier acceptance. The
+authors publish only a partial benchmark/reference artifact; no complete
+external LRS verifier, outer codec, or known-answer test was located.
 
 ## Reproduction
 
@@ -98,17 +105,20 @@ python3 -B reproduce-all-rows.py --reference
 ./reproducer/reproduce.sh --full
 ```
 
-The quick commands independently validate the retained evidence. A fresh full
-run normally takes about one minute and regenerates the byte-identical public
-evidence. Use `--raw-output-dir PATH` with either direct full entrypoint to
-retain its core and validator logs. Success ends in JSON with
-`full_attack_reproduced: true` or `all_rows_pass: true`.
+The quick commands independently validate the retained evidence. A fresh
+coefficient-model run normally takes about one minute and regenerates the
+byte-identical public evidence. Use `--raw-output-dir PATH` with either direct
+entrypoint to retain its core and validator logs. The historical JSON field
+`full_attack_reproduced: true` records success of that model only; after the
+2026-11-30 reassessment it must not be read as a complete-signature or
+full-verifier result.
 
 ## Evidence and controls
 
 The positive run has zero at the missing `X^(n+1)` coefficient, passes SMA
 Equation 15 and KZG Equation 17, and satisfies both honest-witness relations.
-Three independently checked controls reject the composite paper relation:
+Three independently checked controls reject the corresponding coefficient-
+model composition flag:
 
 - retaining the pre-challenge pair orientation leaves a nonzero unavailable
   coefficient and fails Equation 15;
@@ -134,7 +144,8 @@ established techniques. Binary expansion of a public field residue is also
 elementary. No general method novelty is claimed. The contribution is the
 target-specific observation that revision 2 leaves the ordered ring out of
 its base SMA challenges, together with the 254-pair construction that turns
-that omission into a full-profile false-membership forgery.
+that omission into a verified full-profile algebraic false-membership
+candidate for the optimized SMA layer.
 
 ## Limitations
 
@@ -146,13 +157,20 @@ that omission into a full-profile false-membership forgery.
 - The paper samples secrets in the full BN254 scalar field, while the partial
   source circuit decomposes 253 bits. The retained outside secret happens to
   be below `2^253`; no broader source-conformance claim follows.
-- No complete author LRS verifier, codec, or KAT was located in the published
-  artifact, and the
-  public experiment is a paper-level algebraic execution with the precise
-  ccGro16/CPlink composition boundary stated above.
-- The executed endpoint is one fresh false-membership signature. The
-  two-signature scoped-linkability consequence is a direct algebraic extension
-  and was not independently executed twice.
+- The replay emits formal coefficient arrays, not actual BN254 SMA/KZG group
+  objects or an encoded optimized-SMA proof.
+- It constructs no `C'`, ccGro16 opening or proof, complete CPlink
+  statement/witness or proof, complete signature tuple, or 687-byte
+  serialization.
+- No complete author LRS verifier, codec, or KAT was located, and no
+  demonstrably faithful complete paper verifier was implemented or run.
+- The intended `P_t` polynomial repairs a malformed free-index expression in
+  the paper, and the message-tag byte transcript is not specified by the
+  target. These are binding conformance qualifications.
+- A complete one-signature false-membership forgery is not demonstrated. No
+  collection of complete same-scope signatures, pairwise `Link=0` results, or
+  Definition-B.2 terminal output was constructed, so a formal scoped-
+  linkability-game violation is also not demonstrated.
 
 ## Repair direction
 
@@ -172,10 +190,11 @@ does not claim a drop-in patched construction.
 
 OpenAI Codex reconstructed and analyzed the target, prepared the experiment,
 coordinated independent AI review and reproduction, and drafted this package.
-The sealed fresh-context reproduction and separate adversarial-result review
-passed. The final exact-target recheck concluded: “No prior public substantive
-attack against ePrint 2025/1174 revision 2 was located in the searches
-performed through 2026-10-23.” Independent human verification has not been
-performed; it is optional and there is no human-verification requirement.
-The independent AI publication-package review returned GO; this package is
-classified as `VERIFIED_ATTACK`.
+The original review gates passed at the coefficient-model boundary. A later
+independent reassessment finalized on 2026-11-30 supersedes the original
+classification and binds the limitations above. The final exact-target
+recheck remains date-bounded: “No prior public substantive attack against
+ePrint 2025/1174 revision 2 was located in the searches performed through
+2026-10-23.” Independent human verification has not been performed. Current
+status: `CONDITIONAL_FINDING`; technical disposition: non-counted verified
+algebraic candidate, complete forgery not demonstrated.

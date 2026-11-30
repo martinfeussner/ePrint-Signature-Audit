@@ -55,15 +55,18 @@
     "eprint_version": "v5",
     "eprint_date": "2026-09-24",
     "family": "Multivariate HFE-minus-IP signature with Dragon bilinear terms",
-    "status": "VERIFIED_ATTACK",
+    "status": "CONDITIONAL_FINDING",
     "attack_history_checked_at": "2026-10-07",
     "url": "https://eprint.iacr.org/2026/1650",
     "attack_history_note": "No previous public attack against exact D-James was located in the searches performed as of 2026-10-07. Hidden-Gabidulin recovery for Miranda and EGMC is credited prior method evidence, not an exact-target D-James attack.",
     "audit_completed_at": "2026-10-07",
-    "attack_result": "Public-key-only equivalent signing-key recovery with fresh signing",
+    "attack_result": "Conditional equivalent-signer recovery with fresh signing for the unrestricted-coordinate implementation branch; the factor-through-single-Y family is not demonstrated",
     "attack_path": "attacks/d-james/",
     "independent_reproduction": true,
-    "verification_basis": "Passed technical, adversarial, independent-reproduction, history, and publication-review gates"
+    "verification_basis": "The 2026-11-30 reassessment verified two unrestricted-map keys but found that both rank-111 keys are outside v5's displayed factor-through-single-Y family",
+    "reassessment_date": "2026-11-30",
+    "reassessment_status": "CONDITIONAL_FINDING",
+    "reassessment_note": "Retained as a non-counted conditional implementation-branch finding; not a v5-wide verified attack"
   },
   {
     "scheme": "ASTRA-Sign",
@@ -151,10 +154,13 @@
     "url": "https://eprint.iacr.org/2026/997",
     "attack_history_note": "No public attack against exact Miraidon-S v4 was located. Generic MinRank and fixed-weight five-pass attacks are required prior art; v4 explicitly models the latter, while CROSS, MR-DSS, and Mirath are distinct schemes.",
     "audit_completed_at": "2026-10-07",
-    "attack_result": "Public-key-only universal fresh-message forgery",
+    "attack_result": "Public-key-only universal fresh-message forgery against the uniquely justified corrected typed-object verifier",
     "attack_path": "attacks/miraidon-s/",
     "independent_reproduction": true,
-    "verification_basis": "Passed technical, adversarial, independent-reproduction, history, and publication-review gates"
+    "verification_basis": "The 2026-11-30 reassessment retained the attack against the uniquely justified corrected typed-object verifier, including both printed Level-I k values; the literal printed Algorithm 6 is inconsistent and no author full-signature byte implementation is available",
+    "reassessment_date": "2026-11-30",
+    "reassessment_status": "VERIFIED_ATTACK_CORRECTED_SPECIFICATION",
+    "reassessment_note": "Counted as a verified attack only against the corrected typed-object verifier; no claim of literal Algorithm-6 or unchanged author-byte-verifier acceptance"
   },
   {
     "scheme": "Bittersweet",
@@ -506,15 +512,18 @@
     "eprint_version": "Pinned ePrint PDF observed 2026-10-14; received 2022-09-02 and approved 2022-09-05",
     "eprint_date": "2022-09-02",
     "family": "Lattice hash-and-sign signature with higher-bit approximate trapdoors",
-    "status": "VERIFIED_ATTACK",
+    "status": "CONDITIONAL_FINDING",
     "attack_history_checked_at": "2026-10-14",
     "url": "https://eprint.iacr.org/2022/1144",
     "attack_history_note": "No prior public attack against the Higher-Bit Approximate-ISIS hash-and-sign signature of ePrint 2022/1144 was located in the searches performed as of 2026-10-14. The generic zero-vector Approximate-ISIS boundary is credited to Chen, Genise, and Mukherjee (ASIACRYPT 2019), and no technique novelty is claimed.",
     "audit_completed_at": "2026-10-14",
-    "attack_result": "Public-key-only zero-signing-query universal fresh-message forgery against Construction 1 under every threshold completion obeying Section 6.4",
+    "attack_result": "Conditional theorem: the zero vector is accepted by every Construction-1 completion obeying the symbolic Section 6.4 thresholds; no complete advertised verifier is instantiated",
     "attack_path": "attacks/higher-bit-approx-isis/",
     "independent_reproduction": true,
-    "verification_basis": "Passed primary reproduction, adversarial review, fresh-context independent reproduction, final exact-target history, and independent publication-review gates"
+    "verification_basis": "The 2026-11-30 reassessment verified the conditional inequality but found no numerical alpha, beta, or sigma, no honest working row, and no complete advertised or author verifier",
+    "reassessment_date": "2026-11-30",
+    "reassessment_status": "CONDITIONAL_FINDING",
+    "reassessment_note": "Retained as a non-counted conditional specification theorem"
   },
   {
     "scheme": "Signature from Syndrome Decoding (SSD), standard mode",
@@ -1922,9 +1931,12 @@
       "Xuan Wang",
       "Zoe Lin Jiang"
     ],
-    "status": "VERIFIED_ATTACK",
+    "status": "CONDITIONAL_FINDING",
     "attack_history_checked_at": "2026-10-23",
-    "url": "https://eprint.iacr.org/2025/1174"
+    "url": "https://eprint.iacr.org/2025/1174",
+    "reassessment_date": "2026-11-30",
+    "reassessment_status": "CONDITIONAL_FINDING",
+    "reassessment_note": "The adaptive-ring missing-coefficient algebra is verified, but no complete proof objects, signature, or full-verifier acceptance were demonstrated; retained as a non-counted algebraic candidate"
   },
   {
     "scheme": "Sphinx-in-the-Head: Group Signatures from Symmetric Primitives",
@@ -1943,8 +1955,11 @@
       "Christopher J. P. Newton",
       "Yalan Wang"
     ],
-    "status": "VERIFIED_ATTACK",
+    "status": "CONDITIONAL_FINDING",
     "attack_history_checked_at": "2026-10-24",
-    "url": "https://eprint.iacr.org/2024/649"
+    "url": "https://eprint.iacr.org/2024/649",
+    "reassessment_date": "2026-11-30",
+    "reassessment_status": "CONDITIONAL_FINDING",
+    "reassessment_note": "The E.2 zero-extension identity is conditional on an outer-H1 dispatcher not fixed by the frozen paper or source; retained as a non-counted specification finding"
   }
 ]

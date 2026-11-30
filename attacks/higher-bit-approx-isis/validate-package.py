@@ -70,10 +70,27 @@ def main() -> int:
         "final history gate did not pass",
     )
     require(
-        metadata["publication_status"] == "VERIFIED_ATTACK",
+        metadata["publication_status"] == "CONDITIONAL_FINDING",
         "wrong publication status",
     )
-    require(metadata["verified_attack"] is True, "verified attack flag is false")
+    require(metadata.get("attack_counted") is False, "attack must not be counted")
+    require(
+        metadata.get("counts_as_verified_attack") is False,
+        "verified-attack count flag must be false",
+    )
+    require(metadata["verified_attack"] is False, "verified attack flag must be false")
+    require(metadata.get("conditional_finding") is True, "conditional flag absent")
+    require(metadata.get("candidate_only") is True, "candidate-only flag absent")
+    require(metadata.get("finding_layer") == "paper/specification", "wrong finding layer")
+    require(metadata.get("reassessment_date") == "2026-11-30", "wrong reassessment date")
+    require(
+        metadata.get("reassessment_status") == "CONDITIONAL_FINDING",
+        "wrong reassessment status",
+    )
+    require(
+        metadata.get("reassessment_report") == "REASSESSMENT-2026-11-30.md",
+        "wrong reassessment report",
+    )
     require(
         metadata["publication_gates"]["exact_target_history"] == "PASS",
         "exact-target history gate did not pass",

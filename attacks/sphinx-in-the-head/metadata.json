@@ -1,6 +1,6 @@
 {
   "affected_parameters": [
-    "TEST2 n=255, q=1024, h=1, d=16, k=70, NR=1120, NU=70, claimed quantum-128 context, group capacity 2^10, Appendix-B Algorithm-2 zero padding"
+    "Conditional-model TEST2 tuple: n=255, q=1024, h=1, d=16, k=70, NR=1120, NU=70, claimed quantum-128 context, group capacity 2^10, Appendix-B Algorithm-2 zero padding; not an instantiated author-verifier result"
   ],
   "ai_provenance": {
     "adversarial_review": "separate hostile AI review; PASS with binding source and idealization qualifications",
@@ -16,7 +16,7 @@
     "title": "OpenAI Codex generated and selected the title and scheme-specific Riddle Me Zero wordplay"
   },
   "all_rows_reference_output_sha256": "7b75003afbf47dfe16ca467b23bf66592c20682f58974d8252736fb5524a67d3",
-  "attack_counted": true,
+  "attack_counted": false,
   "attack_history_checked_at": "2026-10-24",
   "attack_paper_affiliation": "Selmer Center, University of Bergen",
   "attack_paper_authors": [
@@ -24,27 +24,31 @@
   ],
   "attack_paper_contact": "martin.feussner@uib.no",
   "attack_paper_makefile_sha256": "d6e4aa6e68d12d2550fe6e944bd927be64540a1949ab2117b042c15ae1f07d93",
-  "attack_paper_sha256": "2fdc6eb5e073ba4c7529b658336f2329d2236d1e459c3ca7676f1f48356b8acc",
-  "attack_paper_source_sha256": "7c4795d778d9dbadc7e873eadd99e0089aa61e8a363b905d90997d7f95a760e2",
-  "attack_result": "One-signing-query adaptive fresh-message forgery and Figure-8 non-frameability violation in the complete typed paper model",
-  "attack_technique": "Move the returned 255-bit signature randomizer into the fresh message and replace it by 0^255, using Appendix-E.2 H1 zero extension to preserve sid and the complete printed proof statement",
-  "attack_title": "Riddle Me Zero: A One-Query Fresh-Message Forgery against Sphinx-in-the-Head",
+  "attack_paper_pages": 7,
+  "attack_paper_pdf_status": "Rebuilt from the corrected source for the 2026-11-30 CONDITIONAL_FINDING release.",
+  "attack_paper_sha256": "3025e7941bc2024719e21a7de499288e631898a949e6129b4b4812059a645f43",
+  "attack_paper_source_sha256": "b393fe141dbd6805e3fbcbad775ee39981fd23e9c875f3e228e2798f56ade445",
+  "attack_result": "Conditional E.2-policy Figure-8 retargeting at paper/specification level; not an unconditional forgery or counted attack",
+  "attack_technique": "Under a selected outer H1 dispatcher, move the returned 255-bit signature randomizer into the fresh message and replace it by 0^255 so Appendix E.2 zero extension preserves sid and the printed proof statement",
+  "attack_title": "Riddle Me Zero: A Conditional E.2-Policy Figure-8 Retargeting Finding for Sphinx-in-the-Head",
   "authors": [
     "Liqun Chen",
     "Changyu Dong",
     "Christopher J. P. Newton",
     "Yalan Wang"
   ],
-  "candidate_only": false,
+  "candidate_only": true,
+  "conditional_finding": true,
   "complete_author_verifier_located": false,
-  "conditions": "Appendix E.2's one- and two-block formulas instantiate the original and transformed sid calls in the complete typed paper construction",
+  "conditions": "Outer H1 must select Appendix E.2 hash_1 for the original n-bit sid input and hash_1a for the transformed 2n-bit input, and TVf must use the natural statement-bound completion; neither condition is unambiguously instantiated by the frozen endpoint",
   "counts_as_completed_audit": true,
-  "counts_as_verified_attack": true,
+  "counts_as_verified_attack": false,
   "cpu": "x86_64 Linux under KVM (64 logical CPUs reported); run fixed to one Python worker and no child process",
   "eprint_date": "2024-04-28",
   "eprint_id": "2024/649",
   "eprint_version": "current official 66-page PDF frozen by SHA-256; revision ordinal unresolved",
   "family": "fully dynamic group signature from symmetric primitives with LowMC/Davies-Meyer hashing",
+  "finding_layer": "paper/specification",
   "final_history_evidence": {
     "checked_at": "2026-10-24",
     "confidence": "high for indexed exact-target literature and official/public repository surfaces; medium-high globally",
@@ -54,19 +58,21 @@
     "status": "PASS_FINAL_EXACT_TARGET_HISTORY_RECHECK"
   },
   "full_scale": true,
+  "full_scale_scope": "Full TEST2 dimensions in the selected conditional typed model only; not a full-parameter author-verifier attack.",
   "human_verification": false,
   "human_verification_required": false,
   "independent_reproducer_sha256": "3b3b62d9018b28cda7a279fd2145697421f5b132a5d3728d6c99daf2178ee863",
   "independent_reproduction": true,
+  "independent_reproduction_scope": "Selected conditional typed-model replay only; no normative outer-H1 dispatcher or complete author verifier was reproduced.",
   "independent_reproduction_evidence": {
-    "assertions_passed": 166,
-    "assertions_total": 166,
+    "assertions_passed": 132,
+    "assertions_total": 132,
     "evidence_sha256": "f4b829edf9f822a8f44fbbf94108416a603571e7305d2e5bc1671e484995cfcd",
     "manifest_sha256": "2ec36ac38a0a525381cca2fe6dbd96eb73763e336f8063d98067aa10c4762124",
     "peak_rss_kib": 21504,
     "runtime_seconds_candidate_internal": 0.01501373597420752,
-    "scope": "full-dimension source-independent typed paper model with ideal credential and proof capabilities",
-    "status": "PASS_INDEPENDENT_REPRODUCTION",
+    "scope": "full-dimension selected typed-paper completion with a programmed E.2 length dispatcher and ideal credential and proof capabilities",
+    "status": "PASS_CONDITIONAL_MODEL_REPLAY",
     "successes": 1,
     "trials": 1,
     "workers": 1
@@ -87,7 +93,7 @@
     "The attack-history conclusion is date-bounded and cannot exclude private, deleted, embargoed, unindexed, or future work."
   ],
   "nrec_acknowledgement": "The computations were performed on the Norwegian Research and Education Cloud (NREC), using resources provided by the University of Bergen and the University of Oslo.",
-  "outcome_class": "DIRECT_FRESH_MESSAGE_FORGERY",
+  "outcome_class": "CONDITIONAL_E2_POLICY_FIGURE8_RETARGETING",
   "paper_url": "https://eprint.iacr.org/2024/649",
   "peak_ram_mb": 21.0,
   "primary_reproduction_evidence": {
@@ -105,9 +111,10 @@
     "final_exact_target_history": "PASS",
     "fresh_context_independent_reproduction": "PASS",
     "paper_source_profile_scope": "PASS",
-    "publication_package_review": "PASS / GO"
+    "publication_package_review": "PASS / GO",
+    "reassessment_2026_11_30": "NOT_ELIGIBLE_AS_COUNTED_ATTACK"
   },
-  "publication_status": "VERIFIED_ATTACK",
+  "publication_status": "CONDITIONAL_FINDING",
   "reference_output_sha256": "e07d10f013900dc23207622dcec8f30be9c53716207f9565b5a8a1168f688574",
   "related_prior_techniques": [
     "Davies--Meyer feed-forward hashing and generic fixed-point analysis",
@@ -116,25 +123,30 @@
   ],
   "reproducer_sha256": "29cc145c0fcc105a3dfcad3f696ca96acd1e7222b2ed829b8f9dd088b7ee5541",
   "retained_evidence_sha256": "f4b829edf9f822a8f44fbbf94108416a603571e7305d2e5bc1671e484995cfcd",
-  "runtime_scope": "candidate-internal source-independent typed-model interval through trial completion; excludes final JSON serialization/fsync and is not an end-to-end author implementation or real-proof-system cost",
+  "runtime_scope": "conditional-model interval through trial completion; excludes final JSON serialization/fsync and is not an end-to-end author implementation, author-verifier, or real-proof-system cost",
   "runtime_seconds": 0.01501373597420752,
   "schema_version": 1,
   "scheme": "Sphinx-in-the-Head: Group Signatures from Symmetric Primitives",
   "scheme_source_commit": "e13fe83cdc4a636dd8c72a37545090eef99812b7",
   "scheme_source_tree": "2cb34c40bff268dcdae3a1179ff6168f35fd91a4",
-  "security_property": "Figure-8 non-frameability and adaptive fresh-message unforgeability in the complete typed paper model",
+  "security_property": "Conditional Figure-8 non-frameability consequence under the selected E.2 outer-H1 policy and natural statement-bound TVf completion",
   "signing_queries": 1,
   "source_archive": {
     "current_github_archive_sha256": "0771cf725e89454de2eb4d4fc8509450397f09f74f1e4ad47928ce061132a71e",
     "earlier_archive_seal_sha256": "c5f65de0c7b61981f8d9730c88c9b4cabdf2fc721c3c1002949c9836b0a42a80",
     "transport_byte_identity": false
   },
-  "source_status": "official component/test implementation; no complete outer Join/GSig/GVf/Trace/Revoke API, codec, arbitrary-length unary H1 dispatcher, msg/str/sid mapping, or relevant SITH KAT",
+  "source_status": "official 2026 component/test implementation; no complete outer Join/GSig/GVf/Trace/TVf/Revoke API, codec, arbitrary-length unary H1 dispatcher, msg/str/sid mapping, or relevant SITH KAT; later TOPS endpoint not assessed",
   "source_url": "https://github.com/UoS-SCCS/HBGS",
   "successes": 1,
   "target_paper_sha256": "67581ad5d1ae2455573cdb9b043344d91ca04788797318a7906ed500380a9881",
   "technique_originality_claimed": false,
   "tracing_queries": 1,
   "trials": 1,
+  "reassessment_date": "2026-11-30",
+  "reassessment_report": "REASSESSMENT-2026-11-30.md",
+  "reassessment_status": "CONDITIONAL_FINDING",
+  "reassessment_summary": "The E.2 zero-extension identity and selected-model Figure-8 transcript are valid conditionally, but the frozen paper does not unambiguously fix the outer H1 dispatcher, the complete author verifier is absent, author-verifier acceptance is not established, and the later TOPS endpoint was not assessed.",
+  "verified_attack": false,
   "workers": 1
 }
