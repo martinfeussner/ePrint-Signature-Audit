@@ -16,8 +16,11 @@ case "$mode" in
   --full)
     exec python3 -B "$attack_dir/reproduce-all-rows.py" "$@"
     ;;
+  --author-full)
+    exec "$script_dir/run-author-full.sh" "$@"
+    ;;
   *)
-    echo "usage: $0 [--quick|--full] [reproducer options]" >&2
+    echo "usage: $0 [--quick|--full|--author-full] [reproducer options]" >&2
     exit 2
     ;;
 esac

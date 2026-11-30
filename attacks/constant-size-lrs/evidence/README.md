@@ -21,7 +21,21 @@ In the authenticated raw stdout, `ATTACK_RECEIVED_RING_SECRETS=FAIL` and
 `SETUP_TRAPDOOR_USED=FAIL` mean those prohibited conditions were false; they
 are successful access-boundary checks, not failed attack verdicts.
 
-These files demonstrate exact full-profile SMA Equation 15 and KZG Equation
-17 execution. The ccGro16 and CPlink flags certify honest-witness relations;
-they are not emitted group proof objects or a byte-level run of a complete
-author verifier.
+The historical files above demonstrate exact full-profile SMA Equation 15 and
+KZG Equation 17 execution. Their ccGro16 and CPlink flags certify
+honest-witness relations rather than emitted proof objects.
+
+The `author-full-*` records added by the follow-up are the controlling endpoint
+evidence. They record real BN254 proof objects, a complete typed author
+signature, acceptance by the unchanged author verifier, and the changed-
+message and post-transcript ring controls. The independent reproduction uses
+a different public KGO pool and an attack-only binary with no signing call;
+its separate honest diagnostic exports no signature object. No record claims
+an outer 687-byte encoding because the author repository exposes no signature
+codec or parser.
+
+The three imported Markdown review reports retain their original two-space
+hard line breaks so their public copies remain byte-identical to the sealed
+private evidence and to the report hashes recorded in metadata. The local
+`.gitattributes` file narrowly exempts only those three frozen reports from
+Git's trailing-whitespace diagnostic; it does not alter their contents.

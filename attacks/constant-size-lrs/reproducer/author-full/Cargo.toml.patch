@@ -1,0 +1,16 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index cc2efc6..40d5ace 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -84,3 +84,11 @@ path = "src/bin/lrs_a.rs"
+ [[bin]]
+ name = "bm_test"
+ path = "src/bin/bm_test.rs"
++
++[[bin]]
++name = "lrs_honest_full_row"
++path = "src/bin/lrs_honest_full_row.rs"
++
++[[bin]]
++name = "lrs_pair_swap_independent"
++path = "src/bin/lrs_pair_swap_independent.rs"

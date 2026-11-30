@@ -1,5 +1,15 @@
 # Reassessment — 30 November 2026
 
+> **SUPERSEDED FOR THE ENDPOINT CLASSIFICATION LATER ON 30 NOVEMBER 2026.**
+> This notice remains the accurate disposition of the coefficient-only
+> evidence available when it was issued. A later complete-source follow-up
+> constructed real SMA/KZG, ccGro16, and CPlink objects and a complete typed
+> signature accepted by the unchanged author verifier. After hostile review,
+> fresh-context independent reproduction, and a current attack-history recheck,
+> the exact paper/source endpoint was promoted to `VERIFIED_ATTACK`. See
+> [`FULL-VERIFIER-FOLLOW-UP-2026-11-30.md`](FULL-VERIFIER-FOLLOW-UP-2026-11-30.md).
+> The historical derivation and correction below are intentionally preserved.
+
 This notice implements and binds the final independent adjudication dated
 2026-11-30. It supersedes the original classification and endpoint claims for
 this package without withdrawing the historical derivation, replay, or raw

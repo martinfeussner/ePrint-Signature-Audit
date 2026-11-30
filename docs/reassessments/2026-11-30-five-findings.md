@@ -1,5 +1,15 @@
 # Corrective reassessment of five findings — 30 November 2026
 
+> **Later full-verifier follow-up.** This document records the corrective
+> classification at the time it was released. Later on 30 November 2026, a
+> complete clone of the pinned Constant-Size LRS author source supplied the
+> previously missing SMA/KZG, ccGro16, CPlink, combined-signature, and ordinary
+> verifier endpoints. A complete zero-query fresh-message forgery then passed
+> the unchanged author typed verifier and independent reproduction. That new
+> evidence promotes Constant-Size LRS to `VERIFIED_ATTACK`; see the
+> [follow-up notice](../../attacks/constant-size-lrs/FULL-VERIFIER-FOLLOW-UP-2026-11-30.md).
+> The other four dispositions in this note are unchanged.
+
 This note records a targeted correction to five published audit packages. The
 review began from public-repository commit
 `b8d96cf71491a5b8ea9de842a652f83ed5620dd4` and re-examined the exact target
@@ -65,8 +75,10 @@ share that defect. See the package's
 
 ## Publication effect
 
-The dashboard and catalog count 18 verified practical design attacks and 4
-conditional findings after this correction. Conditional packages remain
+At the time of this corrective release, the dashboard and catalog counted 18
+verified practical design attacks and 4 conditional findings. The later
+Constant-Size LRS follow-up changes the current totals to 19 and 3,
+respectively. Conditional packages remain
 public so their exact algebra, negative controls, and limitations can be
 inspected; they contribute zero to the verified-attack total. Reclassification
 does not assert that the four underlying schemes are secure, and no result is

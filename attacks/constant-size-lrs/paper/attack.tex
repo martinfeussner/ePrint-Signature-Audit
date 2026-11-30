@@ -18,10 +18,10 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={Constantly Out of Order: An Adaptive Ring-Permutation Algebraic Candidate for Constant-Size LRS},
+  pdftitle={Constantly Out of Order: A Zero-Query Fresh-Message Forgery against Constant-Size LRS},
   pdfauthor={Martin Feussner},
-  pdfsubject={Cryptanalytic audit report for IACR ePrint 2025/1174 revision 2},
-  pdfkeywords={ring signatures, set membership, Fiat--Shamir, KZG, BN254, algebraic candidate}
+  pdfsubject={Cryptanalysis of IACR ePrint 2025/1174 revision 2},
+  pdfkeywords={ring signatures, set membership, Fiat--Shamir, KZG, BN254, forgery}
 }
 \setlist{nosep,leftmargin=*}
 \setlength{\parindent}{1em}
@@ -30,569 +30,436 @@
 \Urlmuskip=0mu plus 1mu
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{Constant-Size LRS reassessment}
+\fancyhead[L]{Constant-Size LRS cryptanalysis}
 \fancyhead[R]{30 November 2026}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
 \newcommand{\F}{\mathbb{F}_q}
-\newcommand{\Zq}{\mathbb{Z}_q}
-\newcommand{\Verify}{\mathsf{Verify}}
-\newcommand{\KGO}{\mathsf{KGO}}
-\newcommand{\SMA}{\mathsf{SMA}}
-\newcommand{\RO}{\mathcal{H}}
 
 \title{\bfseries Constantly Out of Order:\\
-An Adaptive Ring-Permutation Algebraic Candidate for Constant-Size LRS}
+A Zero-Query Fresh-Message Forgery against Constant-Size LRS}
 \author{Martin Feussner\\
 \small Selmer Center, University of Bergen\\
 \small \texttt{martin.feussner@uib.no}}
-\date{Corrective release: 30 November 2026\\
-\small Original release: 23 October 2026}
+\date{Full-verifier follow-up: 30 November 2026\\
+\small Original release: 23 October 2026; corrective reassessment: 30 November 2026}
 
 \begin{document}
 \maketitle
 
 \noindent\fcolorbox{black!55}{black!4}{\parbox{0.94\textwidth}{
-\textbf{AI provenance and review status.}\ 
+\textbf{AI disclosure.}\space
 This audit used the OpenAI model Daybreak Blue at the ultra reasoning level.
-OpenAI Codex generated and selected this paper's title and the
-scheme-specific ``Constantly Out of Order'' wordplay. OpenAI Codex performed
-AI-assisted target reconstruction, attack-history searching, cryptanalysis,
-implementation, experiment coordination, and technical writing. A separate
-AI paper/profile/algebra/security-model review independently rederived the
-algebraic mechanism and passed its original gate. A fresh-context AI
-reproduction executed the frozen coefficient model twice and independently
-validated the evidence. A separately tasked AI adversarial reviewer returned
-GO with all ten binding
-qualifications preserved. Those original gates were later superseded on the
-attack endpoint by an independent source-first, hostile, and adjudication
-process finalized on 30 November 2026. The current classification is
-\texttt{CONDITIONAL\_FINDING}; the technical disposition is a non-counted
-verified algebraic candidate.
-Independent human verification has not been performed. It is optional, and
-there is no human-verification requirement.}}
+OpenAI Codex performed AI-assisted target reconstruction, cryptanalysis,
+implementation, experiment coordination, review coordination, and technical
+writing. OpenAI Codex generated and selected the title and deliberately chose
+``Constantly Out of Order'' as wordplay on both the scheme name and the
+attack's adaptive ring ordering. Separately tasked AI reviewers performed a
+hostile result review, a fresh-context independent reproduction, and an
+exact-target attack-history recheck. A separately tasked Publication Reviewer
+must approve the exact candidate bytes before public release. Independent
+human verification has not been performed and is not required by this project.}}
 
-\noindent\fcolorbox{red!65!black}{red!4}{\parbox{0.94\textwidth}{
-\textbf{Post-publication reassessment (30 November 2026).}
-Independent reassessment verifies the adaptive-ring missing-coefficient
-algebra, but reverses this paper's original complete-forgery classification.
-The replay does not instantiate actual BN254 SMA/KZG group proof objects,
-construct $C'$, ccGro16 or CPlink proofs, serialize a complete LRS signature,
-or obtain acceptance from an unchanged author verifier or a demonstrably
-faithful complete paper verifier. A complete fresh-message false-membership
-forgery and a formal scoped-linkability-game violation are therefore not
-demonstrated. Current publication status: \texttt{CONDITIONAL\_FINDING};
-technical disposition: non-counted verified algebraic candidate, not
-\texttt{VERIFIED\_ATTACK}. The historical derivation is retained subject to
-the corrected endpoint statements in this source.}}
+\noindent\fcolorbox{blue!65!black}{blue!4}{\parbox{0.94\textwidth}{
+\textbf{Status of the earlier reassessment.}
+The corrective reassessment published earlier on 30 November 2026 was proper
+for the evidence then retained: that package only instantiated a coefficient
+model and did not contain complete proof objects or a full-verifier run. A
+subsequent full clone of the pinned author repository exposed the complete
+Rust SMA, ccGro16, CPlink, LRS signing, and LRS verification stack. The
+follow-up implementation described here constructs all proof objects and is
+accepted by the byte-identical author verifier. This new evidence supersedes
+the conditional endpoint classification for the exact revision and source
+pin; the historical reassessment remains part of the record.}}
 
 \begin{abstract}
-We reassess revision~2 of \emph{Efficient Constant-Size Linkable Ring
-Signatures for Ad-Hoc Rings via Pairing-Based Set Membership Arguments}, IACR
-ePrint 2025/1174. The optimized set-membership argument derives its base
-challenges from the message tag and commitments but omits the ordered ring
-$\Phi=(\phi_1,\ldots,\phi_n)$. At the authors' full BN254 evaluation profile,
-$n=m=1024$, this permits a deterministic adaptive-ring construction that
-cancels the sole unavailable SMA coefficient without a signing-oracle query.
+We give a practical zero-signing-query fresh-message forgery against revision~2
+of \emph{Efficient Constant-Size Linkable Ring Signatures for Ad-Hoc Rings via
+Pairing-Based Set Membership Arguments}, IACR ePrint 2025/1174, at its full
+BN254 evaluation row $n=m=1024$. The optimized set-membership argument derives
+its base challenges from the message and commitments but omits the ordered
+ring. An attacker can therefore choose 254 coefficient-bearing pairs of valid
+KGO public values before the challenges and orient each pair afterward. Pair
+$j$ changes the membership residue by exactly $-2^j$; because the BN254 scalar
+modulus is below $2^{254}$, the pair orientations represent every required
+residue and cancel the sole coefficient whose SRS power is unavailable.
 
-Before the aggregate challenge, an attacker pairs 508 honest KGO public-key
-hashes into 254 unordered pairs and fixes one coefficient per pair as
-$2^j/(a_j-c_j)$. After the challenge, orienting pair $j$ changes the weighted
-membership residue by exactly $-2^j$. Since the BN254 scalar modulus is less
-than $2^{254}$, the 254 orientations span every required field residue. The
-coefficient vectors thereby cancel the sole coefficient whose SRS power is
-unavailable and satisfy the formal SMA Equation~15 and KZG Equation~17
-identities. A separately generated valid secret outside the ring satisfies
-the modeled ccGro16 and CPlink relations. The final ring is a permutation of
-1,024 distinct honest KGO outputs and does not contain the outside key.
-
-A prospectively sealed standard-library coefficient model completed in 63.85
-seconds using 24,576~KiB peak RSS on one worker; a hostile
-\texttt{python -O} replay emitted byte-identical evidence. The replay uses the
-intended repair of malformed $P_t$ and a consistent message-tag transcript.
-It does not instantiate actual BN254 SMA/KZG group objects, construct $C'$,
-ccGro16 or CPlink proof objects, serialize a complete LRS signature, or obtain
-acceptance from an unchanged author verifier or a demonstrably faithful
-complete paper verifier. Consequently, a complete fresh-message
-false-membership forgery and a formal scoped-linkability-game violation are
-not demonstrated. The verified result is a non-counted algebraic candidate,
-not a completed attack. No secret-key recovery is claimed.
+The implementation constructs actual BN254 SMA/KZG group elements, a real
+ccGro16 proof for an attacker-owned key outside the ring, a real CPlink proof,
+and a complete author \texttt{Signature<Bn254>} object. The unchanged ordinary
+author verifier accepts the forgery on a fresh message. The final ring is an
+exact permutation of 1,024 valid KGO outputs, excludes the attacker's key, and
+uses no ring-member secret, signing-oracle output, setup trapdoor, exhaustive
+search, or Fiat--Shamir grinding. Changed-message and post-transcript ring
+mutation controls reject. No outer signature byte codec or parser was located
+in the pinned author commit, so our endpoint is complete typed-object acceptance rather
+than a claim about the paper's reported 687-byte encoding. We do not claim a
+formal scoped-linkability-game violation or secret-key recovery.
 \end{abstract}
 
 \section{Introduction}
 
 Xie, Tu, Au, Fang, Wang, and Jiang propose a constant-size scoped linkable
-ring signature for ad-hoc rings~\cite{lrs}. Its ordinary verification is a
-conjunction of three proof systems. An optimized pairing-based set-membership
-argument (SMA) is intended to show that a committed public-key hash belongs to
-the ring; ccGro16 shows correct public-key and link-tag computation; and
-CPlink ties the committed values together. The paper's evaluated BN254
-profile uses BabyJubJub public keys, a two-input 91-round MiMC7 hash, and rings
-of up to 1,024 members. The paper describes this row as 128-bit and reports a
-687-byte algebraic signature. We use ``authors' claimed 128-bit row'' without
-independently endorsing that contemporary security estimate.
+ring signature for ad-hoc rings~\cite{lrs}. Ordinary verification combines an
+optimized KZG-backed set-membership argument (SMA), ccGro16, and CPlink. The
+SMA is intended to prove that a committed public-key hash belongs to the ring;
+ccGro16 proves correct public-key and link-tag computation; CPlink ties the
+committed value in the two proof systems together. The evaluated full row uses
+BN254, BabyJubJub, a two-input 91-round MiMC7 hash, and rings of 1,024 members.
+The paper calls this a 128-bit row and reports a 687-byte algebraic signature.
+We repeat the former only as the authors' label and make no independent claim
+about its contemporary generic security level.
 
-The candidate mechanism arises from a statement-binding failure in the
-optimized SMA transcript.
-The aggregation challenge is fixed before the ordered ring is hashed. Its
-soundness analysis treats every missing-degree relation error as fixed at
-that time, but the membership error still depends on the ring. An adversary
-can therefore retain 254 independent pair orientations until after seeing
-the challenge and use them as a complete binary basis for the BN254 scalar
-field. This is not a collision search, subset-sum search, powers-of-tau
-attack, or malformed-key attack.
+The design error is a statement-binding failure. The challenge that aggregates
+the SMA relations is fixed before the ordered ring is hashed. Its soundness
+argument treats each relation error as fixed at that point, but the membership
+error still depends on the ring. At the full row, 254 pair orientations form a
+complete binary basis for the scalar field and allow the adversary to cancel
+the missing-power coefficient directly.
 
 \paragraph{Contribution.}
-We derive the exact unavailable-degree coefficient in Equation~15, give a
-deterministic full-profile pair-orientation algorithm, and verify the resulting
-formal SMA and KZG coefficient identities with independently checked controls.
-This establishes an algebraic false-membership candidate for the optimized SMA
-layer. It does not establish a complete LRS signature or acceptance by a full
-verifier. We do not claim novelty for the general requirement that
-Fiat--Shamir challenges bind their complete statement~\cite{fiatshamir}, nor
-for polynomial commitments or missing-power aggregation~\cite{kzg}.
+We derive the exact unavailable coefficient, give a deterministic full-profile
+orientation algorithm, instantiate every required proof object in the pinned
+author implementation, and obtain acceptance from its unchanged ordinary
+verifier. This turns the earlier coefficient-level candidate into a complete
+zero-query false-membership forgery. The general complete-statement-binding
+requirement for Fiat--Shamir transforms is classical~\cite{fiatshamir}, as are
+KZG commitments and missing-power algebra~\cite{kzg}; no general technique
+novelty is claimed.
 
 \paragraph{Claim boundary.}
-The positive execution is exact only for the formal SMA Equation~15 and KZG
-Equation~17 coefficient algebra. The other two conjuncts are reduced to
-Boolean witness-relation checks; no concrete SMA/KZG, ccGro16, or CPlink proof
-objects are emitted. The published source is a partial benchmark/reference
-artifact, not a complete external LRS verifier, and no demonstrably faithful
-complete paper verifier was implemented. The current result is therefore a
-non-counted algebraic candidate, not a paper-level signature forgery,
-wire-format result, author-binary result, or scoped-linkability-game win.
+The demonstrated security consequence is one accepted fresh-message ring
+signature whose attacker-owned signing key is absent from the selected ring.
+This breaks the ordinary ring-signature unforgeability endpoint used by the
+project. We do not claim recovery of any honest secret, a 687-byte wire image,
+parser acceptance, or the multi-signature terminal experiment needed for a
+separate scoped-linkability claim.
 
-\section{Target and frozen profile}
+\section{Exact target and author-associated source}
 
-The normative target is ePrint 2025/1174, revision~2 dated 24 November
-2025~\cite{lrs}. The retained PDF has SHA-256 digest
+The normative paper target is ePrint 2025/1174 revision~2, dated 24 November
+2025~\cite{lrs}. The frozen PDF SHA-256 is
 \begin{center}
 \small\ttfamily
 4badb60ab91e825303575acea02ddad0d8bc7bc9fe883aef4dc694323a56d2d6.
 \end{center}
-The paper is the full version of an ACM CCS 2025 publication. The frozen row
-is
+The attacked row is BN254/BabyJubJub/MiMC91 with $n=m=1024$, ccGro16,
+CPlink, and the optimized KZG-backed SMA. The work appeared at ACM CCS 2025
+under DOI \href{https://doi.org/10.1145/3719027.3744830}{10.1145/3719027.3744830}.
+
+The paper links the authors' \texttt{lrs-v2} repository. We pin commit
+\begin{center}
+\small\ttfamily b312e41b069857209eb680c156692bb5d2b456b4
+\end{center}
+with tree
+\begin{center}
+\small\ttfamily caa8cd22b7df5d6e4698d6628b07ea4e8e23d451
+\end{center}
+and \texttt{Cargo.lock} SHA-256
+\begin{center}
+\small\ttfamily f8f9e7f716c62d5021e68350bcb7736290239a6b06cf15b647236e304a40c46e.
+\end{center}
+The repository URL is
+\url{https://github.com/TuZhengzhou/lrs-v2}; its pinned \texttt{git archive}
+SHA-256 is
+\begin{center}
+\small\ttfamily cb878b43b81d614eedc45b6053a490b325b92537b0064df406a13cbcfb6362bd.
+\end{center}
+The repository describes itself as the implementation of the paper and pins
+Rust/Cargo 1.82.0. It contains complete SMA, ccGro16, CPlink, LRS signing, and
+LRS verification modules. The commit postdates the revision-2 PDF; our claim
+is restricted to this exact paper/source pair and does not transfer without a
+comparison.
+
+The executed circuit's \texttt{lrs\_constraints.json} and
+\texttt{lrs\_js/witness.wtns.json} SHA-256 values are, respectively,
 \begin{center}
 \small\ttfamily
-eprint-2025-1174-v2-bn254-babyjubjub-mimc91-n1024-m1024.
+56e6336027f616a418738a7fc352b1b10026548e26858799c7c44f208249a3d2\\
+38f0b268686cfed4b767fae36300cc48b3ca6d2a09c47c38bba21cba723f60c4.
 \end{center}
-It fixes the BN254 scalar field, the paper's BabyJubJub public-key map,
-two-input MultiMiMC7 with 91 rounds, $n=m=1024$, ccGro16, CPlink, and the
-optimized KZG-backed SMA.
 
-The scalar modulus is
-\begin{equation}\label{eq:q}
-\begin{split}
-q={}&21888242871839275222246405745257275088548364400416034343698204186575808495617\\
- &<2^{254}.
-\end{split}
-\end{equation}
-The ring $\Phi=(\phi_1,\ldots,\phi_m)$ is ordered. Each $\phi_i$ is the hash
-of a public key produced through the same public-key mapping. The security
-game permits the adversary to select an ad-hoc ring from KGO outputs and does
-not prescribe a canonical ring order before proof commitments.
+The attack harness adds one binary target. It does not edit the verifier
+stack. The SHA-256 values of the relevant unchanged files are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 \\
+\midrule
+\texttt{src/lrs/verify.rs} & \texttt{16a7d55ca2ccb07d6561cf28da77d6bc741ffbdcd4ac0c379b6c9d423cb1f7c9} \\
+\texttt{src/sma/verifier.rs} & \texttt{943f294e507d3505e725817c5c15f1494594a572ea976ac9e8cab97e9c926811} \\
+\texttt{src/cc/verifier.rs} & \texttt{e503d6ad83f8329066c1c3cc6bc0471e12a572f5052f15609ce89444ebc477ba} \\
+\texttt{src/link/snark.rs} & \texttt{70f18e65aaf61d4c494ec40fc057da3fb0f687e218bd0936e16bd69673afb9fa} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{The optimized SMA relation}
 
-We work in exponents over $\F$. Let $X$ be a formal variable representing
-the powers-of-tau point and let the outside attacker key hash be
-$\phi_\star$. For commitment randomness $r,r_b,r_s$, define
+Work in exponents over $\F$. Let $X$ denote the powers-of-tau point and let
+$\phi_\star$ be the hash of an attacker-owned valid public key. For commitment
+randomness $r,r_b,r_s$, define
 \begin{align}
 A(X)&=r+\phi_\star X,\label{eq:A}\\
 B(X)&=r_b+\sum_{i=1}^{n}b_iX^i,\label{eq:B}\\
-S(X)&=r_s+\sum_{i=1}^{n}s_i b_iX^{n+1-i}.\label{eq:S}
+S(X)&=r_s+\sum_{i=1}^{n}s^i b_iX^{n+1-i}.\label{eq:S}
 \end{align}
-The attacker forms $S$ in the honest way from $s_i b_i$, even though the
-chosen $b_i$ are not bits.
-
-For $m=n$, the public polynomials entering Equation~15 are
+For $m=n$, the author verifier's public polynomials are
 \begin{align}
 P_h(X)&=\sum_{i=1}^{n}
- \bigl[\delta_o+(\delta_{eq}t_i-\delta_b)s_i
-       +\delta_\phi\phi_i\bigr]X^{n+1-i},\label{eq:ph}\\
+ [\delta_o+(\delta_{eq}t^i-\delta_b)s^i
+       +\delta_\phi\phi_i]X^{n+1-i},\label{eq:ph}\\
 P_u(X)&=\delta_\phi X^n-\delta_{d2}X^{n-1}
- -\sum_{i=2}^{n}\delta_{d1}u_iX^{n+1-i},\label{eq:pu}\\
-P_t(X)&=\sum_{i=1}^{n}\delta_{eq}t_iX^i.\label{eq:pt}
+ -\sum_{i=2}^{n}\delta_{d1}u^iX^{n+1-i},\label{eq:pu}\\
+P_t(X)&=\sum_{i=1}^{n}\delta_{eq}t^iX^i.\label{eq:pt}
 \end{align}
-The displayed Equation~16 in revision~2 instead contains a free index $i$ in
-$P_t$. Equation~\eqref{eq:pt} is the uniquely intended polynomial implied by
-the displayed commitment $\bar C_t$, but it is a repair rather than literal
-execution of the malformed expression. Likewise, we consistently include the
-message tag as directed by Remark~1 although the printed LRS verification call
-omits it; the paper does not fix a corresponding byte transcript.
+These expressions are taken from the executed author verifier, resolving the
+paper's malformed free index in its displayed $P_t$ expression.
 
 The required G1 proof exponent is
 \begin{equation}\label{eq:F}
-F(X)=B(X)\bigl[\delta_bS(X)+P_h(X)\bigr]
+F(X)=B(X)[\delta_bS(X)+P_h(X)]
      -A(X)P_u(X)-S(X)P_t(X)-\delta_oX^{n+1}.
 \end{equation}
-Its degree is at most $2n$. The public G1 SRS contains every needed power in
-that range except $X^{n+1}$. Consequently a prover using only the public SRS
-can form the proof exactly when the coefficient at degree $n+1$ is zero.
+Its degree is at most $2n$. The public G1 SRS contains every required power in
+that range except $X^{n+1}$, so public-SRS construction is possible exactly
+when that coefficient is zero.
 
-\subsection{The sole unavailable coefficient}
-
-Collecting degree $n+1$ in Equation~\eqref{eq:F} gives
-\begin{align}
-[X^{n+1}]F
-={}&\delta_b\sum_i s_i b_i^2
- +\sum_i b_i\bigl[\delta_o+(\delta_{eq}t_i-\delta_b)s_i
-                         +\delta_\phi\phi_i\bigr]\notag\\
-&-\delta_{eq}\sum_i s_i b_i t_i
- -\delta_\phi\phi_\star-\delta_o.\label{eq:expanded}
-\end{align}
-The two $\delta_{eq}$ terms cancel exactly because $S$ in
-Equation~\eqref{eq:S} is formed honestly. Thus
+Collecting degree $n+1$ and cancelling the two $\delta_{eq}$ terms gives
 \begin{equation}\label{eq:missing}
 E=[X^{n+1}]F
-=\delta_b\sum_i s_i b_i(b_i-1)
+=\delta_b\sum_i s^i b_i(b_i-1)
  +\delta_o\left(\sum_i b_i-1\right)
  +\delta_\phi\left(\sum_i b_i\phi_i-\phi_\star\right).
 \end{equation}
-The three summands are respectively the binary, one-hot, and membership
-errors aggregated by the verifier.
+The terms are respectively the binary, one-hot, and membership errors
+aggregated by the verifier.
 
-\subsection{Where statement binding is lost}
+The base challenges that determine $s,t,u$ and the six $\delta$ values absorb
+the message and commitments but not the ordered ring
+$\Phi=(\phi_1,\ldots,\phi_n)$. The later KZG challenge binds the final ring,
+but it is sampled only after the adversary can use Equation~\eqref{eq:missing}
+to select that final order.
 
-The base oracles $H_s$, $H_t$, $H_u$, and $H_{agg}$ absorb the message tag
-and the relevant commitments, but not the ordered ring $\Phi$. The paper's
-message-binding remark adds the message tag to these inputs and does not add
-the ring. Therefore $A$, $B$, $S$, every $s_i$, and all six aggregation
-coefficients can be fixed while pair orientations inside $\Phi$ remain open.
+\section{Adaptive pair-orientation attack}
 
-The outsourced KZG point is sampled later. Its transcript includes the final
-ring and the commitments to $P_h$, $P_u$, and $P_t$. This later binding is
-useful for a control, but it cannot retroactively make the membership error in
-Equation~\eqref{eq:missing} fixed before $H_{agg}$.
-
-\section{Adaptive ring-permutation construction}
-
-The adversary generates a valid key $(sk_\star,\phi_\star)$ and obtains a
-pool of 1,024 distinct honest KGO public-key hashes not containing
-$\phi_\star$. Choose 254 disjoint unordered pairs
-\[
-(a_j,c_j),\qquad 0\leq j<254,
-\]
-using 508 pool entries. The other 516 entries occupy zero-coefficient
-positions. Initially place $a_j$ in the first position of pair $j$ and $c_j$
-in the second. Before querying the aggregate oracle, set
-\begin{equation}\label{eq:bpair}
-b_{2j+1}=\frac{2^j}{a_j-c_j},\qquad b_{2j+2}=0.
-\end{equation}
-All denominators are public and nonzero; the negligible event of equal hashes
-inside a selected pair is detectable and handled by replacing that pair with
-another honest KGO output.
-
-Swapping the two entries of pair $j$ changes its contribution to the weighted
-membership sum by
-\begin{equation}\label{eq:swap}
-\frac{2^j c_j}{a_j-c_j}-\frac{2^j a_j}{a_j-c_j}=-2^j.
-\end{equation}
-After deriving $\delta$, define the already fixed errors
-\begin{equation}
-E_b=\sum_i s_i b_i(b_i-1),\qquad E_o=\sum_i b_i-1,
-\end{equation}
-and, provided $\delta_\phi\neq0$, the target weighted value
-\begin{equation}\label{eq:W}
-W=\phi_\star-\frac{\delta_bE_b+\delta_oE_o}{\delta_\phi}.
-\end{equation}
 Let
-\begin{equation}
-B_0=\sum_{j=0}^{253}\frac{2^j a_j}{a_j-c_j},
-\qquad D=(B_0-W)\bmod q,\qquad 0\leq D<q.
+\begin{equation}\label{eq:q}
+q=21888242871839275222246405745257275088548364400416034343698204186575808495617
+<2^{254}
 \end{equation}
-By Equation~\eqref{eq:q}, $D$ has a 254-bit expansion
+be the BN254 scalar modulus. The attacker obtains a pool of 1,024 distinct
+valid KGO values not containing $\phi_\star$ and selects 254 disjoint pairs
+$(a_j,c_j)$ for $0\leq j<254$. Before the aggregate challenge, set
+\begin{equation}\label{eq:bpair}
+b_{2j+1}=\frac{2^j}{a_j-c_j},\qquad b_{2j+2}=0,
+\end{equation}
+and put zero coefficients on the remaining 516 ring positions. Pair collisions
+are public and can be replaced before the transcript begins.
+
+Swapping the two values of pair $j$ changes its weighted contribution by
+\begin{equation}\label{eq:swap}
+\frac{2^jc_j}{a_j-c_j}-\frac{2^ja_j}{a_j-c_j}=-2^j.
+\end{equation}
+After the challenges are known, define
+\begin{align}
+E_b&=\sum_i s^i b_i(b_i-1),&
+E_o&=\sum_i b_i-1,\\
+W&=\phi_\star-\frac{\delta_bE_b+\delta_oE_o}{\delta_\phi},&
+B_0&=\sum_{j=0}^{253}\frac{2^ja_j}{a_j-c_j}.
+\end{align}
+If $\delta_\phi=0$, restart; this random-oracle event has probability $1/q$.
+Let $D=(B_0-W)\bmod q$ in its canonical range. By
+Equation~\eqref{eq:q}, write
 \[
-D=\sum_{j=0}^{253}\epsilon_j2^j,qquad\epsilon_j\in\{0,1\}.
+D=\sum_{j=0}^{253}\epsilon_j2^j,\qquad \epsilon_j\in\{0,1\}.
 \]
-Swap pair $j$ exactly when $\epsilon_j=1$. Equation~\eqref{eq:swap} then
-gives
-\begin{equation}\label{eq:weighted}
-\sum_i b_i\phi_i=B_0-\sum_j\epsilon_j2^j=B_0-D=W\pmod q.
+Orient pair $j$ in its swapped order exactly when $\epsilon_j=1$. Then
+\begin{equation}
+\sum_i b_i\phi_i=B_0-\sum_j\epsilon_j2^j=W\pmod q,
 \end{equation}
-Substitution of Equation~\eqref{eq:weighted} into
-Equation~\eqref{eq:missing} yields $E=0$ exactly.
+and substitution into Equation~\eqref{eq:missing} yields $E=0$ exactly. This
+is a direct bit decomposition, not a subset-sum search.
 
-\subsection{Algebraic construction chronology}
+\section{Constructing a complete author signature}
 
-The following order respects every hash dependency in revision~2.
+The attack uses the author's public setup and proof APIs as follows.
 \begin{enumerate}
-  \item Generate the outside key, fix the fresh message and scope, choose
-        $r$, and form the commitment represented by $A(X)$.
-  \item Fix the unordered KGO pair pool, every $b_i$, and $r_b$, then form
-        the commitment represented by $B(X)$. Only pair orientation remains
-        open.
-  \item Query $H_s$, choose $r_s$, form the honest $S(X)$, and query
-        $H_t$, the $H_u$ oracles, and $H_{agg}$.
-  \item Compute $D$ and orient all 254 pairs from its bits. This changes no
-        input to a base oracle.
-  \item Expand Equation~\eqref{eq:F}. Because its sole unavailable
-        coefficient is zero, express every required term as a formal linear
-        combination of public SRS powers.
-  \item Compute $P_h,P_u,P_t$ from the final ring and verify the formal KZG
-        commitment and quotient identities for that ring.
-  \item Check the $sk_\star$ public-key/link relation and common-opening
-        relation used by ccGro16 and CPlink. The replay stops at these Boolean
-        relations and does not invoke either prover or verifier.
+  \item Choose a valid attacker-owned circuit witness and use the ordinary
+        ccGro16 prover to construct a proof for $\phi_\star$.
+  \item Form the actual BN254 commitments $C_1$, $C_b$, and $C_s$ from
+        Equations~\eqref{eq:A}--\eqref{eq:S}; derive the unchanged author's
+        base transcript and aggregation coefficients.
+  \item Apply the 254-bit orientation algorithm and freeze the terminal ring.
+        The resulting ring is an exact permutation of the supplied KGO pool
+        and still excludes $\phi_\star$.
+  \item Construct $C_h$, $C_u$, $C_t$, and the main proof $\pi$ by public-SRS
+        multiscalar multiplication. Equation~\eqref{eq:missing} ensures that
+        the absent $g_{n+1}$ term has zero coefficient.
+  \item Derive the ring-bound KZG challenge, compute the three quotient
+        polynomials, and construct the batched proof $\pi_{\rm KZG}$.
+  \item Use the ordinary CPlink prover to tie the same $\phi_\star$ opening in
+        $C_1$ to the ccGro16 commitment.
+  \item Assemble the real author \texttt{Signature<Bn254>} value and submit it,
+        the fresh message, and the frozen ring to
+        \texttt{lrs::verify::verify}.
 \end{enumerate}
-If $\delta_\phi=0$, which occurs with probability $1/q$ in the random-oracle
-model, discard the transcript and begin another. The retained deterministic
-row has $\delta_\phi\neq0$.
 
-\section{Correctness and algebraic consequence}
+No signing function or signature object is an input to the attack constructor.
+It receives only the public proving/evaluation keys, public KGO values, and the
+attacker's own witness. It never receives a ring-member secret or any setup
+trapdoor. A separate honest-signature diagnostic tests stack health but is
+isolated from the attack phase; the independent reproduction places it in a
+separate process to make this boundary explicit.
 
-\begin{theorem}\label{thm:algebra}
-Under the intended repair of $P_t$ and a consistent message-tag transcript,
-the construction above cancels the unavailable degree-$(n+1)$ SMA coefficient
-for $n=m=1024$ and satisfies the formal Equation~15 and Equation~17 polynomial
-identities for a ring that excludes $\phi_\star$. It requires no
-signing-oracle query and fails only in the $1/q$ event $\delta_\phi=0$.
+\begin{theorem}\label{thm:forgery}
+For the pinned BN254 $n=m=1024$ author endpoint, except in the $1/q$ event
+$\delta_\phi=0$ and detectable pair collisions, the construction produces a
+complete typed signature accepted by the unchanged ordinary verifier for a
+fresh message and a ring excluding the attacker's public key. It uses zero
+signing queries.
 \end{theorem}
 
 \begin{proof}
-Every ring entry is an unchanged honest KGO output; the algorithm only
-permutes entries inside fixed pairs. Equation~\eqref{eq:weighted} makes the
-coefficient in Equation~\eqref{eq:missing} zero, so every nonzero coefficient
-of $F$ is supported by a published SRS power and the formal Equation~15
-identity holds. The quotient computed from the final ring satisfies the formal
-Equation~17 identity. The outside valid secret satisfies the modeled ccGro16
-public-key/link-tag relation, and the same committed $\phi_\star$ with known
-randomness satisfies the modeled CPlink common-opening relation. The ring pool
-is disjoint from $\phi_\star$, and the message was fixed without a signing
-query. These facts prove the coefficient-level statement, not construction or
-verification of the missing proof objects.
+The 254 pair orientations span every scalar-field residue, so the selected
+ring makes Equation~\eqref{eq:missing} zero. All remaining coefficients of
+Equation~\eqref{eq:F} use public SRS powers, hence the actual SMA pairing
+equation accepts. The KZG quotient proof is computed after freezing the same
+ring used by the verifier. The attacker-owned valid witness gives a sound
+ccGro16 proof, and CPlink proves the shared opening. These three accepted proof
+objects form the complete typed signature. Exact multiset comparison shows
+the ring contains only valid KGO outputs and exact field comparison shows it
+excludes $\phi_\star$. No signing output enters the construction.
 \end{proof}
 
-Abstract correctness of ccGro16 and CPlink suggests a possible route to a
-complete signature, but the replay does not materialize $C'$, the ccGro16 or
-CPlink proofs, an encoded signature, or a complete verifier run. It therefore
-does not demonstrate the terminal accepted signature required by the
-unforgeability game. Nor does it construct complete same-scope signatures,
-pairwise $\mathsf{Link}=0$ results, or the terminal output required for a
-formal scoped-linkability-game violation.
+\section{Execution and controls}
 
-\section{Cost and full-parameter instantiation}
+The primary fresh full-verifier run used Rust/Cargo 1.82.0, one worker, and a
+new deterministic public KGO pool. Generating that pool from the independent
+BabyJubJub/MiMC91 reference took 40.21 seconds and is not attack cost. With the
+author dependencies already built, the complete program---including setup, an
+isolated honest diagnostic, attack construction, positive verification, and
+two negative controls---took 1.628784 seconds and 17,836~KiB peak RSS. Attack
+construction itself took 0.522060 seconds. The run used exactly 254 nonzero
+$b_i$ values and selected 121 pair swaps.
 
-The adaptive algebraic step performs $O(n)$ field operations, 254 public
-inversions (which may be batch-inverted), a 254-bit decomposition, and a
-permutation of 1,024 public ring entries. It performs no exponential search
-and no Fiat--Shamir grinding. This cost does not include implementing or
-running the absent complete proof systems and verifier.
+The hostile reviewer rebuilt the candidate from a clean pinned author tree,
+verified byte identity of every verifier component, regenerated the public KGO
+evidence, and obtained the same endpoint. A fresh-context independent
+reproduction used a different KGO seed and split the honest diagnostic and
+attack into separate processes. The attack-only program took 1.156650 seconds
+internally (1.16 seconds by GNU time), used 18,856~KiB peak RSS, and selected
+132 pair swaps. It serialized nonempty SMA/KZG, ccGro16, and CPlink component
+objects, constructed the complete typed signature, and reproduced every
+positive and negative endpoint. The separate honest diagnostic took 1.070915
+seconds internally and accepted. Its signature object was not exported or
+passed to the attack process. Exact hashes and the one-worker build record are
+included in the public evidence bundle and machine-readable metadata.
 
 \begin{table}[h]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}lX@{}}
+\begin{tabularx}{\textwidth}{@{}lclX@{}}
 \toprule
-Item & Frozen value \\
+Case & Verifier result & Expected & Purpose \\
 \midrule
-Field & BN254 scalar field in Equation~\eqref{eq:q} \\
-Public-key mapping & BabyJubJub followed by two-input MultiMiMC7, 91 rounds \\
-Ring/profile & $n=m=1024$ \\
-Pair controls & 254 pairs, 508 honest KGO keys; 516 padding positions \\
-Nonzero $b_i$ & Exactly 254, all on honest uncorrupted KGO outputs \\
-Signing queries & 0 \\
-Setup knowledge & Public SRS only; no powers-of-tau trapdoor \\
-Verified candidate layer & Formal optimized-SMA/KZG coefficient identities \\
-Uninstantiated components & Actual SMA/KZG group proof, $C'$, ccGro16 proof,
-CPlink proof, complete signature, and full verifier \\
+Fresh-message false-membership signature & accept & accept & Qualifying endpoint \\
+Same signature, changed message & reject & reject & Message binding \\
+Same signature, post-transcript ring swap & reject & reject & Later KZG ring binding \\
+Unoriented baseline missing coefficient & nonzero & nonzero & Pair adaptation is necessary \\
+Honest author signature in separate diagnostic & accept & accept & Stack-health check only \\
 \bottomrule
 \end{tabularx}
-\caption{Full paper profile and algebraic-candidate boundary.}
+\caption{Full-profile author-verifier endpoint and controls.}
 \end{table}
 
-\section{Reproduction and results}
+The author's negative paths express failure through Rust assertions. The test
+harness catches those expected panics and maps them to rejection; the positive
+path returns normally from the unchanged outer verifier. Building from an
+empty target directory consumes substantially more time and memory than a
+warm execution because it compiles Arkworks and the author stack; those build
+costs are reported separately in the evidence and are not cryptanalytic work.
 
-The experiment was prospectively sealed before execution. Its seed, message,
-scope, KGO derivation, pair allocation, exceptional-event rule, and controls
-were fixed. The implementation uses Python's standard library. It recomputes
-all 1,024 KGO outputs using the pinned author-source MiMC constants and models
-SMA/KZG group elements as formal public-SRS coefficient vectors. Exact
-coefficient identities are stronger than equality at one hidden setup point
-for the positive row, while making the missing power explicit.
+\section{Security consequence and limitations}
 
-The host reported an AMD EPYC Processor under KVM with 64 virtual CPUs
-available. Each recorded replay was deliberately fixed to one Python worker
-and one thread; the available virtual-CPU count is not a worker count.
+The attack outputs an accepted signature on a message never submitted to a
+signing oracle. Its valid attacker-owned key is outside the final ring. This
+is a practical fresh-message false-membership forgery and therefore meets the
+project's design-attack criterion.
 
-An independent execution ran the frozen program normally and again under
-\texttt{python -O}; the second run ensures success does not depend on removed
-assertions. The full replay regenerated all 1,024 public points from the
-prospectively fixed scalar stream and recomputed the complete model transcript.
-A separately written validator does not import the construction program. It
-checks the evidence schema, every public position, all BabyJubJub curve
-equations, all 1,024 MiMC91 key hashes, public-key distinctness, coefficient
-formulas, residue bits, attacker-key absence, and positive/control predicate
-records.
-By itself, that validator does not derive the public points from committed KGO
-scalars, validate the attacker point, or independently recompute the complete
-model transcript; those checks come from source inspection and the full
-deterministic rerun.
+The following qualifications remain binding.
+\begin{itemize}
+  \item The author repository exposes a complete typed Rust signature and
+        verifier, but no outer signature byte codec or parser was located in
+        the pinned commit. We therefore do
+        not claim generation or acceptance of the reported 687-byte wire form.
+  \item \texttt{SmaComm} stores opening randomness in memory although the
+        verifier does not read it. Those fields are not described as encoded
+        signature material.
+  \item The attack relies on the revision-2 game and API allowing the terminal
+        ad-hoc ring order to be selected after the base SMA challenges. An
+        external application that normatively fixes, authenticates, and binds
+        a canonical order before those challenges would block this exact route;
+        no such lifecycle appears in the attacked endpoint.
+  \item The paper samples a full-field secret while the source circuit uses a
+        253-bit decomposition. The attacker-owned witness used here lies in
+        the source circuit's valid range.
+  \item We demonstrate one-signature false membership. We do not claim a
+        complete Definition-B.2 scoped-linkability terminal output.
+  \item The claim is restricted to revision~2 and the exact source pin in
+        Section~2.
+\end{itemize}
 
-\begin{table}[h]
-\centering
-\small
-\begin{tabular}{@{}lrrrl@{}}
-\toprule
-Run & Wall time & Peak RSS & Workers & Verdict \\
-\midrule
-Ordinary independent replay & 63.85 s & 24,576 KiB & 1 & PASS \\
-\texttt{python -O} hostile replay & 64.27 s & 28,220 KiB & 1 & PASS \\
-Independent evidence validator & -- & -- & 1 & PASS for both \\
-\bottomrule
-\end{tabular}
-\caption{Sealed full-row deterministic coefficient-model reproduction. The
-times are not complete proof-generation, signing, or verification costs.}
-\end{table}
+\paragraph{Repair direction.}
+Every Fiat--Shamir challenge that determines the aggregate SMA relation must
+bind a canonical encoding of the complete ordered ring before any proof value
+can adapt to it. If a deployment instead relies on canonical ring ordering,
+that ordering and its authentication must be normative and part of the signed
+statement. Either change needs a new proof, parameter review, codec, and
+interoperability tests; we do not claim to validate a drop-in patch.
 
-Both runs emitted the same evidence bytes, with SHA-256
-\begin{center}
-\small\ttfamily
-465e1c4273312f9a4937d3d08b12ca9e09e2117aebe1e8e4d5146a33f939e0a4.
-\end{center}
-The evidence records 1,024 distinct ring hashes, exactly 254 nonzero
-coefficients, 126 selected swaps in this deterministic row, absence of
-$\phi_\star$, and a verified missing coefficient of zero.
+\section{Attack history}
 
-\subsection{Positive and negative controls}
+A final exact-target search through 30 November 2026 covered the title,
+ePrint identifier, DOI, aliases, authors, source history, citations, forums,
+related schemes, and mechanism terminology. Apart from this project's own
+post-result public conditional analysis, no prior independent public
+substantive attack against ePrint 2025/1174 revision 2 was located in the
+searches performed through 2026-11-30. This is a dated bounded
+negative result and cannot exclude private, deleted, embargoed, unindexed, or
+future work. We make no claim that the general statement-binding or
+missing-power techniques are new.
 
-\begin{table}[h]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}lcccX@{}}
-\toprule
-Case & Eq.~15 & Eq.~17 & Model flag & Interpretation \\
-\midrule
-Adaptive final ring & PASS & PASS & PASS & Missing coefficient is zero \\
-Fixed pre-challenge order & FAIL & PASS & FAIL & Nonzero unavailable coefficient \\
-Flip pair 0 after proof & PASS & FAIL & FAIL & Later KZG ring binding detects change \\
-Changed message & FAIL & FAIL & FAIL & Message-tagged transcript changes \\
-\bottomrule
-\end{tabularx}
-\caption{Full-profile coefficient-model checks. The model flag is a Boolean
-relation/composition certificate, not complete-signature verifier acceptance.}
-\end{table}
+\section{Public reproduction}
 
-In every row the outside key continues to satisfy the honest ccGro16 relation
-and the common opening continues to satisfy CPlink. The failures isolate the
-SMA transcript behavior rather than relying on those two components.
-
-\subsection{Exact implementation boundary}
-
-The program represents SMA/KZG group elements as formal coefficient arrays
-and checks the Equation~15 polynomial identity and Equation~17 quotient
-identity at the full paper profile. It does not materialize actual BN254 group
-objects or an encoded SMA/KZG proof. It checks the ccGro16 witness relation and
-CPlink common opening used by the outside key, but does not instantiate either
-relation as a concrete proof object. Its internal
-\texttt{ordinary\_accept} flag is therefore a Boolean composition
-certificate, not an observation from any complete LRS verifier.
-
-The author repository contains a partial benchmark/reference implementation.
-No complete external KeyGen/Sign/Verify/Link API, complete ordinary LRS
-verifier, outer 687-byte codec, or author known-answer test was located in the
-published artifact. Consequently, no complete author-verifier byte string was
-available against which to make a stronger claim, and no demonstrably faithful
-complete paper verifier was implemented. These gaps prevent a complete-forgery
-classification even though the coefficient algebra survives review.
-
-\section{Limitations and repair direction}
-
-\paragraph{Complete endpoint.}
-The replay constructs no $C'$, ccGro16 opening or proof, complete CPlink
-statement/witness or proof, complete signature tuple, or 687-byte
-serialization. It obtains no full-verifier acceptance. A complete
-one-signature false-membership forgery is therefore not demonstrated. No
-complete same-scope signature collection, pairwise $\mathsf{Link}=0$ result,
-or Definition-B.2 terminal output was constructed, so a formal scoped-
-linkability-game violation is not demonstrated either.
-
-\paragraph{Specification repairs.}
-Equation~16's $P_t$ has a free index; the replay uses the intended sum implied
-by $\bar C_t$. It also supplies a consistent message tag as directed by
-Remark~1 although the printed LRS verification call omits that tag and no byte
-encoding is fixed. These choices preserve a meaningful algebraic model but do
-not establish literal-symbol or author-code conformance.
-
-\paragraph{Ring-order lifecycle.}
-The candidate needs freedom to choose the final order of an otherwise fixed
-multiset after the base commitments. That freedom is present in the paper's
-ad-hoc-ring API and security game. An application that externally fixes,
-canonically orders, and authenticates the ring before all proof commitments
-could block this exact route; revision~2 does not specify such a lifecycle.
-
-\paragraph{Paper/source scalar mismatch.}
-The paper samples $sk$ from the full BN254 scalar field, while the available
-cc circuit decomposes 253 bits. The deterministic outside secret used in the
-experiment is below $2^{253}$ and so lies in the circuit's domain. This does
-not resolve the broader mismatch and is another reason not to claim complete
-source conformance.
-
-\paragraph{Repair.}
-Every Fiat--Shamir oracle that determines the aggregate SMA relation should
-bind the complete ordered ring statement before any proof value can be
-adapted. If a deployment instead relies on canonical ordering, the canonical
-encoding and its authentication must be normative and included in the
-transcript. Either change requires a new security proof, parameter review,
-codec definition, and interoperability tests. We do not validate a drop-in
-patch.
-
-\section{Attack history and related technique}
-
-No prior public substantive attack against ePrint 2025/1174 revision 2 was
-located in the searches performed through 2026-10-23. Those searches covered the exact title,
-identifier, DOI, aliases, authors, repository history, citations, forums,
-talks, related ring-signature work, and attack terminology. This is a dated,
-bounded negative result; it cannot exclude private, deleted, unpublished, or
-unindexed work. Work on other ring signatures does not establish an attack on
-this target.
-
-The general lesson is classical: a Fiat--Shamir challenge must bind the full
-statement whose errors it aggregates~\cite{fiatshamir}. Likewise, KZG
-commitments and missing-power techniques are established tools~\cite{kzg}.
-We make no claim that adaptive statement selection, binary residue control,
-or polynomial commitment algebra is new in general. The result identifies
-their concrete interaction with the revision-2 Constant-Size LRS transcript.
-
-\section{Public reproduction package}
-
-From \texttt{attacks/constant-size-lrs/}, the quick retained-evidence check is
+The package retains the earlier standard-library coefficient model as a quick
+cross-check and adds a full author-verifier mode. From
+\texttt{attacks/constant-size-lrs/}, run
 \begin{verbatim}
 python3 -B reproduce.py --reference
-python3 -B reproduce-all-rows.py --reference
+./reproducer/reproduce.sh --author-full
 \end{verbatim}
-and the fresh full-row coefficient-model replay is
-\begin{verbatim}
-python3 -B reproduce.py
-./reproducer/reproduce.sh --full
-\end{verbatim}
-The package uses no third-party Python dependency. It pins the target PDF,
-author-source commit, upstream MiMC source hash, public evidence, direct
-entrypoints, expected reference outputs, and the independent validator. Raw
-public evidence reveals no ring secret. The retained output field
-\texttt{full\_attack\_reproduced} is a historical name for coefficient-model
-success and must not be interpreted as a complete-signature result.
+The full mode clones the exact author commit into a project-specific temporary
+directory, verifies the source and lockfile pins, and adds only the attack and
+separate honest-diagnostic binaries. It uses Cargo's locked dependency graph,
+executes the attack endpoint and controls first, and then runs the honest
+diagnostic in a separate process; signing occurs only in that later diagnostic.
+First execution requires network access for the author clone and Rust
+dependencies; an already populated cache can be used offline. The package does
+not redistribute the author repository.
 
-\section{Conclusion and current status}
+\section{Conclusion}
 
-The adaptive-order mechanism, direct 254-pair orientation, unavailable-
-coefficient cancellation, and formal SMA/KZG identities survive independent
-reassessment at the full $n=m=1024$ row. They constitute a verified algebraic
-candidate for a serious design weakness.
-
-The original review and publication gates did not supply the missing BN254
-proof objects, $C'$, ccGro16 proof, CPlink proof, complete signature,
-serialization, or full-verifier run. On 30 November 2026, independent
-reassessment therefore superseded the original \texttt{VERIFIED\_ATTACK}
-classification. The current status is
-\texttt{CONDITIONAL\_FINDING}; the technical disposition is a non-counted
-verified algebraic candidate. A complete fresh-message false-membership
-forgery and a formal scoped-linkability-game violation remain not demonstrated.
-Independent human verification has not been performed; it is optional and is
-not a gate or requirement.
+The adaptive-order algebra survives concrete instantiation. At the full
+BN254 $n=m=1024$ row, the attack constructs real SMA/KZG, ccGro16, and CPlink
+objects and a complete typed signature that the unchanged author verifier
+accepts for a fresh message and a ring excluding the attacker key. The attack
+uses zero signing queries and completes in well below the campaign budget.
+The earlier conditional classification is therefore superseded for this exact
+paper/source endpoint. The absence of an author wire codec limits only the
+serialization claim, not the demonstrated ordinary typed-verifier forgery.
 
 \section*{Acknowledgements}
 The computations were performed on the Norwegian Research and Education Cloud (NREC), using resources provided by the University of Bergen and the University of Oslo.
@@ -605,6 +472,7 @@ M. Xie, Z. Tu, M. H. Au, J. Fang, X. Wang, and Z. L. Jiang.
 via Pairing-Based Set Membership Arguments.
 \newblock IACR Cryptology ePrint Archive, Report 2025/1174, revision 2, 2025.
 \newblock \url{https://eprint.iacr.org/2025/1174}.
+\newblock ACM CCS 2025, DOI \url{https://doi.org/10.1145/3719027.3744830}.
 
 \bibitem{fiatshamir}
 A. Fiat and A. Shamir.
@@ -616,11 +484,6 @@ Signature Problems.
 A. Kate, G. M. Zaverucha, and I. Goldberg.
 \newblock Constant-Size Commitments to Polynomials and Their Applications.
 \newblock In \emph{ASIACRYPT 2010}, LNCS 6477, pages 177--194, 2010.
-
-\bibitem{groth16}
-J. Groth.
-\newblock On the Size of Pairing-Based Non-interactive Arguments.
-\newblock In \emph{EUROCRYPT 2016}, LNCS 9666, pages 305--326, 2016.
 
 \end{thebibliography}
 

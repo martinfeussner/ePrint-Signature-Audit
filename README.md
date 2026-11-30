@@ -12,7 +12,10 @@ unreported. Algebraic or specification-level findings that do not yet clear
 the complete-verifier gate are preserved separately and are not counted as
 verified attacks. The [30 November 2026 corrective reassessment](docs/reassessments/2026-11-30-five-findings.md)
 records the evidence and disposition for the five packages affected by this
-classification update.
+classification update. A later same-day
+[full-verifier follow-up](attacks/constant-size-lrs/FULL-VERIFIER-FOLLOW-UP-2026-11-30.md)
+supersedes the conditional Constant-Size LRS endpoint after real proof objects
+and unchanged-author-verifier acceptance were demonstrated.
 
 ## Dashboard
 
@@ -22,8 +25,8 @@ classification update.
 | Known attacks excluded | 12 |
 | Schemes audited | 58 |
 | No practical attack found | 36 |
-| Verified and independently reproduced practical design attacks | 18 |
-| Conditional findings retained but not counted as verified attacks | 4 |
+| Verified and independently reproduced practical design attacks | 19 |
+| Conditional findings retained but not counted as verified attacks | 3 |
 
 ## Practical design attacks
 
@@ -47,6 +50,7 @@ classification update.
 | [BLS DS2 (Definition 33)](attacks/bls-2p-aiso-as/) | 2026/1394 retained current | BLS two-party signature with direct public-key aggregation | Zero-query fresh-message forgery against Definition 33 | Rogue-key cancellation after the honest-key reveal | BLS12-381 paper-linked G1-public-key/G2-signature profile | 0 signing queries; 1.164 s checks; 102.98 s clean build-and-run; 400,048 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [CUBE](attacks/cube/) | 2026/920 initial/current | Partially blind BBS credential proof | Zero-query fresh-message forgery | Identity proof points and zero responses | BN254 five-word source and paper-complete profiles | 0 signing queries; 0.03 s; 2,048 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [DSS-MS](attacks/dss-ms/) | 2026/041 current landing-visible body | Dynamic sanitizable signature with multiple sanitizers | Global sanitizer-key recovery with fresh-message forgery | Public cross-Join repeated-common-factor GCD | BLS12-381/SHA-256, `n=3000`, `Join(+20)` | 1 valid signature; 7/8 one-Join independent successes; 372.77 s, 27,136 KiB peak, 1 worker for all eight trials | Verified; independently AI-reproduced |
+| [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Zero-query fresh-message false-membership forgery | Orient 254 valid KGO key pairs after the base challenge to cancel the missing SRS coefficient | BN254, `n=m=1024`, ccGro16, CPlink, optimized SMA | 1.16 s independent attack-only run, 18,856 KiB peak, 1 worker | Verified; independently AI-reproduced |
 
 ## Conditional and algebraic findings
 
@@ -58,7 +62,6 @@ and are not counted in the verified-attack total.
 |---|---|---|---|---|---|---|---|
 | [D-James](attacks/d-james/) | 2026/1650 v5 | HFE-minus-IP with Dragon bilinear terms | Equivalent-signer recovery for an unrestricted-map implementation branch | Hidden matrix-Gabidulin recovery and rank-metric completion | q5/128 unrestricted-coordinate model | about 490 s, 224.28 MB, 1 worker | Conditional finding; not counted as verified attack |
 | [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Conditional zero-vector acceptance theorem | Zero signature vector under the symbolic Section 6.4 threshold inequalities | Construction 1, conditional on a compliant instantiated threshold | 11.40 s model replay, 61,072 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
-| [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Algebraic adaptive-ring false-membership candidate | Orient honest key pairs after the base challenge to cancel the missing SRS coefficient | BN254 paper model, `n=m=1024` | 63.85 s algebraic replay, 24,576 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 | [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) | 2024/649 frozen PDF | Fully dynamic group signature from symmetric primitives | Conditional zero-extension retargeting identity | Unframed message/randomizer boundary under an outer-H1 E.2 dispatcher | TEST2 typed model | 0.015 s typed-model replay, 21,504 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 
 ## Known attack exclusions
@@ -681,6 +684,8 @@ was located through 18 October 2026.
 
 [DSS-MS](attacks/dss-ms/) (ePrint 2026/041, current landing-visible body) publishes an unreduced integer mask `S_x=A*sk_s`, then recomputes `S'_x=A'*sk_s` after `Join` while retaining `PK_s`. A GCD of retained public epochs equals `sk_s` when `gcd(A,A')=1`, and the public key validates the candidate. With one valid signature, the recovered sanitizer scalar retargets its chameleon-hash component to a distinct `m'` while preserving `(R,z)`, producing a fresh full message accepted by the source-equivalent ordinary BLS12-381/SHA-256 verifier. The exact `n=3000`, `Join(+20)` primary run took 34.81 seconds. An independent eight-seed full-profile run recovered after one Join in 7/8 trials; the retained residual-2 trial recovered after the third Join at 3,060 sanitizers. All resulting forgeries and controls passed in 372.77 seconds and 27,136 KiB peak RSS on one worker. The result recovers sanitizer capability rather than the signer key, changes only the sanitizable component, does not guarantee one-Join recovery, and makes no compiled-author-binary claim. The GCD method has related prior art, no technique novelty is claimed, and no earlier public exact-target attack was located through 18 October 2026.
 
+[Constant-Size LRS](attacks/constant-size-lrs/) (ePrint 2025/1174 revision 2) omits the ordered ring from the optimized SMA base challenges. After fixing 254 public coefficient-bearing KGO pairs, their orientation represents any BN254 residue and cancels the sole unavailable SRS coefficient without search. The attack constructs real SMA/KZG, ccGro16, and CPlink objects and a complete `Signature<Bn254>` accepted on a fresh message by the unchanged author verifier, while the attacker key is absent from the 1,024-member KGO permutation. The independent attack-only run used zero signing queries, took 1.16 seconds and 18,856 KiB on one worker, and rejected changed-message and post-transcript ring controls. No outer signature codec was located in the pinned commit, so typed-verifier acceptance—not a 687-byte wire artifact—is claimed. Apart from this project's own post-result public conditional analysis, no prior independent public substantive exact-target attack was located through 30 November 2026; no general technique novelty is claimed.
+
 ## Conditional finding summaries
 
 [D-James](attacks/d-james/) (ePrint 2026/1650 v5) retains a reproduced
@@ -701,16 +706,6 @@ Section 6.4 thresholds. The 2026-11-30 reassessment could not identify numeric
 complete advertised verifier; the reported Figure 3 norm data also do not
 supply an honest working row. The model executions remain useful evidence for
 the theorem, but they do not instantiate a verified advertised-scheme break.
-
-[Constant-Size LRS](attacks/constant-size-lrs/) (ePrint 2025/1174 revision 2)
-retains a full-profile algebraic demonstration that adaptive ring orientation
-can cancel the unavailable KZG coefficient when the ring is absent from the
-base challenge. The 2026-11-30 reassessment did not produce complete SMA/KZG,
-ccGro16, and CPlink proof objects or a serialized signature accepted by a full
-unchanged author verifier. Revision 2 does permit terminal ring selection after
-the base challenge, so timing is not the unresolved gate. The result is
-therefore preserved as an algebraic candidate, not a counted false-membership
-or linkability break.
 
 [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) (ePrint 2024/649, frozen
 PDF) retains the exact Appendix-E.2 zero-extension identity and its reproduced

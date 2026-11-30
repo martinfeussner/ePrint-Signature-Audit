@@ -1931,12 +1931,12 @@
       "Xuan Wang",
       "Zoe Lin Jiang"
     ],
-    "status": "CONDITIONAL_FINDING",
-    "attack_history_checked_at": "2026-10-23",
+    "status": "VERIFIED_ATTACK",
+    "attack_history_checked_at": "2026-11-30",
     "url": "https://eprint.iacr.org/2025/1174",
     "reassessment_date": "2026-11-30",
-    "reassessment_status": "CONDITIONAL_FINDING",
-    "reassessment_note": "The adaptive-ring missing-coefficient algebra is verified, but no complete proof objects, signature, or full-verifier acceptance were demonstrated; retained as a non-counted algebraic candidate"
+    "reassessment_status": "VERIFIED_ATTACK_AFTER_FULL_VERIFIER_FOLLOW_UP",
+    "reassessment_note": "The earlier conditional reassessment remains historical; a subsequent complete-source follow-up constructed real SMA/KZG, ccGro16, and CPlink objects and obtained fresh-message acceptance from the unchanged author typed verifier"
   },
   {
     "scheme": "Sphinx-in-the-Head: Group Signatures from Symmetric Primitives",

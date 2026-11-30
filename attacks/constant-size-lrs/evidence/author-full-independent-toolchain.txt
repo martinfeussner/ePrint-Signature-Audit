@@ -1,0 +1,6 @@
+rustc 1.82.0 (f6e511eec 2024-10-15)
+cargo 1.82.0 (8f40fc59f 2024-08-21)
+RAYON_NUM_THREADS=1
+CARGO_TARGET_DIR=/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV/cargo-target
+CARGO_HOME=/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV/cargo-home
+UNIQUE_TMP_CHILD=/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV

@@ -1,0 +1,273 @@
+{
+  "artifacts": {
+    "COMMANDS.txt": {
+      "bytes": 1814,
+      "sha256": "3a19e0d01afed19f5d8e6ad98923d147c83d3318037225fe54e32f5ad03fcf69"
+    },
+    "EXECUTION_NOTES.md": {
+      "bytes": 924,
+      "sha256": "46b54221a8128673c865de679206ff453a83648903c3d6d4dd882b907be6fb9d"
+    },
+    "PLAN.md": {
+      "bytes": 2229,
+      "sha256": "30ebd1ab9bf38661d39d566b82aa173a7773dffcd1c458b7970351a4e6b3192b"
+    },
+    "PROSPECTIVE_INPUTS.sha256": {
+      "bytes": 935,
+      "sha256": "b0c170894a8b1fcc1435b959d5b93bfccb2170e6c254a9cce92c1e4518972505"
+    },
+    "author-clean/Cargo.lock": {
+      "bytes": 67692,
+      "sha256": "f8f9e7f716c62d5021e68350bcb7736290239a6b06cf15b647236e304a40c46e"
+    },
+    "author-clean/Cargo.toml": {
+      "bytes": 3622,
+      "sha256": "1ed5dd4ba38190d3d01984a038c651227266309e0354e4bebc23d2859d9fb4f4"
+    },
+    "author-clean/src/bin/lrs_honest_full_row.rs": {
+      "bytes": 2988,
+      "sha256": "ca5ea22d5de0d8d41c4cce17985db390872ae8540fe714d0610ebb8271fb24cd"
+    },
+    "author-clean/src/bin/lrs_pair_swap_independent.rs": {
+      "bytes": 20044,
+      "sha256": "93c1b2023b5b4f004ca281ef34847e4a31a7479c43fbfb8a8058ecfce6427e56"
+    },
+    "evidence/attack.stderr.txt": {
+      "bytes": 6026,
+      "sha256": "8d7df88dd862ec293112951b17453b194c78919d76889651c8c75792c342fd5b"
+    },
+    "evidence/attack.stdout.txt": {
+      "bytes": 1166,
+      "sha256": "d1cfaffb6d2737719a0563de694341ecd4d4098ac77aca91893e7159b00134c4"
+    },
+    "evidence/attack.time.txt": {
+      "bytes": 854,
+      "sha256": "db713568b3675e8a51782885eaba2eb752e474608ba3a6126e8a47b6e46a9807"
+    },
+    "evidence/build-rust182.stderr.txt": {
+      "bytes": 6164,
+      "sha256": "33a210219c2b9ac02269b04d310f7e7f3078be710d1868a4a6f84dc3897377bf"
+    },
+    "evidence/build-rust182.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/build-rust182.time.txt": {
+      "bytes": 835,
+      "sha256": "f093f0eae347f5a239d3a2e2dc7ecc9ad9bd3d58b651f0da93af091f7bd9d9bd"
+    },
+    "evidence/build-rust185.stderr.txt": {
+      "bytes": 421,
+      "sha256": "945f165a9db664dce6c50b863c72857ba3e38af64b0b109c89a412ff321330d9"
+    },
+    "evidence/build-rust185.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/build-rust185.time.txt": {
+      "bytes": 860,
+      "sha256": "c3fb833b6511cb0a3458637828f64a19759ed6042cdfe8fa1ecc05ea7e6541cb"
+    },
+    "evidence/build.stderr.txt": {
+      "bytes": 291,
+      "sha256": "65857b4b74d9e6dca90925954a1ff3276b989a8db3fbdc1559269879ddf38590"
+    },
+    "evidence/build.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/build.time.txt": {
+      "bytes": 863,
+      "sha256": "1858fa43be848f68a589bcad1ef01e1618aaeb332ce6790521fde9bbf9b895c9"
+    },
+    "evidence/fresh-kgo-pool.json": {
+      "bytes": 325668,
+      "sha256": "c16712666f17f7be998da455c03e9f7b82ac1583583e7f2db02f2897e7095dde"
+    },
+    "evidence/honest.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/honest.stdout.txt": {
+      "bytes": 306,
+      "sha256": "a675386feb7dd9d361d691acc37b94bbe734ba4669060edbc585235f905f3fd8"
+    },
+    "evidence/honest.time.txt": {
+      "bytes": 848,
+      "sha256": "698d2b87e726c8c169ab12b0d655d1e26a1821b02392236ef094eed1590ef9de"
+    },
+    "evidence/kgo-generation.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/kgo-generation.time.txt": {
+      "bytes": 855,
+      "sha256": "ddc4d3344fc86a0f27c6c8ed7985111d46c2b9a2e3c18aaeb7c3d5c6305b597a"
+    },
+    "evidence/kgo-validation.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/kgo-validation.stdout.txt": {
+      "bytes": 676,
+      "sha256": "dd31458f339fb661d4d6e45a588b8d0a5a6b872b2e4c28175e5f8feada2ba28d"
+    },
+    "evidence/machine.txt": {
+      "bytes": 2970,
+      "sha256": "59a0895e04cc397ec0a821b23b6f1bf9b84043880f32dabc11bbabfff79167d0"
+    },
+    "evidence/toolchain-and-workers.txt": {
+      "bytes": 335,
+      "sha256": "dd153ff60dc8667a3e6e329982a141e07f0dda79f585a58643dc7f79d09b8ca8"
+    },
+    "generate_fresh_kgo_pool.py": {
+      "bytes": 2318,
+      "sha256": "713f00ba8b18c77297d63e2ce7c1442d783eb4b89a85d55d1ac68cb084515f99"
+    },
+    "validate_kgo_pool.py": {
+      "bytes": 3900,
+      "sha256": "63884738dda6636c607edf4e298ff3d48256e6a5cbffeff77311e223901915cb"
+    },
+    "validate_reproduction.py": {
+      "bytes": 14911,
+      "sha256": "68ab025eaa9d5a3fd0a301dce87d3617991000748ffbcf9a98c4510be6fc355e"
+    }
+  },
+  "attack": {
+    "accepted_missing_coefficient_zero": true,
+    "actual_ccgro16_object_bytes": 224,
+    "actual_cplink_object_bytes": 64,
+    "actual_sma_kzg_object_bytes": 320,
+    "baseline_missing_coefficient_zero": false,
+    "binary_sha256": "47954926da22aa3a696f03ccaa74c361fdf0244ca8b9d153a1afe62cb3a0f621",
+    "changed_message_accept": false,
+    "fresh_message_accept": true,
+    "nonbinary_b_support": 254,
+    "nonzero_b_support": 254,
+    "outer_metrics": {
+      "command": "/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV/cargo-target/release/lrs_pair_swap_independent ../evidence/fresh-kgo-pool.json",
+      "exit_status": 0,
+      "peak_rss_kib": 18856,
+      "system_seconds": 0.02,
+      "user_seconds": 1.13,
+      "wall_seconds": 1.16
+    },
+    "outside_phi_absent": true,
+    "pair_swap_count": 132,
+    "post_transcript_ring_mutation_accept": false,
+    "program_attack_build_seconds": 0.521237,
+    "program_total_seconds": 1.15665,
+    "signing_queries": 0,
+    "terminal_ring_exact_kgo_permutation": true,
+    "typed_signature_component_bytes": 832,
+    "typed_signature_component_sha256": "8d2f0cbca209effa7e52b85c501f87c2f445be18e30b10d935f70852a499cda4"
+  },
+  "build_metrics": {
+    "command": "cargo build --release --locked --offline --bin lrs_pair_swap_independent --bin lrs_honest_full_row",
+    "exit_status": 0,
+    "peak_rss_kib": 766300,
+    "system_seconds": 27.45,
+    "user_seconds": 195.18,
+    "wall_seconds": 69.39
+  },
+  "fresh_kgo": {
+    "different_from_primary_pool": true,
+    "generation_metrics": {
+      "command": "python3 generate_fresh_kgo_pool.py /data/ePrintAudit/public/ePrint-Signature-Audit/attacks/constant-size-lrs/reproducer/lrs_pair_swap.py",
+      "exit_status": 0,
+      "peak_rss_kib": 21504,
+      "system_seconds": 0.01,
+      "user_seconds": 40.52,
+      "wall_seconds": 40.54
+    },
+    "member_secrets_exported": false,
+    "pool_sha256": "c16712666f17f7be998da455c03e9f7b82ac1583583e7f2db02f2897e7095dde",
+    "public_curve_and_mimc_validation": true,
+    "seed_commitment_sha256": "e2bd69616fda9ae3415ef7e0a597e8f073ed17e0c604b1474ad1a7fffa27456a",
+    "seed_exported": false,
+    "seed_retained": false,
+    "unique_phi_count": 1024
+  },
+  "generated_at_utc": "2026-11-30T14:45:30.488985+00:00",
+  "honest_full_row_diagnostic": {
+    "accept": true,
+    "binary_sha256": "a2182f65844efc674215d4cecb228368b8fd6f8b0df5750d2cba9f5bfc94bd23",
+    "distinct_message": true,
+    "executed_after_attack": true,
+    "outer_metrics": {
+      "command": "/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV/cargo-target/release/lrs_honest_full_row ../evidence/fresh-kgo-pool.json",
+      "exit_status": 0,
+      "peak_rss_kib": 18852,
+      "system_seconds": 0.02,
+      "user_seconds": 1.05,
+      "wall_seconds": 1.07
+    },
+    "program_total_seconds": 1.070915,
+    "separate_process": true,
+    "signature_object_exported": false
+  },
+  "qualifications": [
+    "The author repository exposes a complete typed Signature<Bn254> verifier but no complete signature byte codec/parser; no 687-byte wire claim is made.",
+    "The attacker-owned outside witness is the repository's valid circuit fixture; no ring-member secret is known or used.",
+    "Expected assertion panics from the unchanged SMA verifier are caught and mapped to false only for the two rejecting controls.",
+    "This is one fresh full-parameter reproduction, supported by an algebraic direct-orientation construction rather than a multi-key empirical success-rate claim."
+  ],
+  "schema": "eprint-audit-lrs-independent-author-endpoint-v1",
+  "source_boundary": {
+    "candidate_source_sha256_unchanged": "d6ac220c4510e90ac03e81895f0c740f984a799b490a449bd9a01d1dc6476d6c",
+    "clean_detached_clone": true,
+    "public_repository_clean": true,
+    "public_repository_commit": "9a7805d189451de92fb8b59a054a28e15f37a704",
+    "public_repository_tree": "1fd16c7b5ffe3df576389860356ef92eaf8f3b3a",
+    "tracked_changes": [
+      "Cargo.toml"
+    ],
+    "untracked_additions": [
+      "src/bin/lrs_honest_full_row.rs",
+      "src/bin/lrs_pair_swap_independent.rs"
+    ],
+    "upstream_byte_identity": {
+      "Cargo.lock": {
+        "byte_identical": true,
+        "sha256": "f8f9e7f716c62d5021e68350bcb7736290239a6b06cf15b647236e304a40c46e"
+      },
+      "src/cc/verifier.rs": {
+        "byte_identical": true,
+        "sha256": "e503d6ad83f8329066c1c3cc6bc0471e12a572f5052f15609ce89444ebc477ba"
+      },
+      "src/link/snark.rs": {
+        "byte_identical": true,
+        "sha256": "70f18e65aaf61d4c494ec40fc057da3fb0f687e218bd0936e16bd69673afb9fa"
+      },
+      "src/lrs/verify.rs": {
+        "byte_identical": true,
+        "sha256": "16a7d55ca2ccb07d6561cf28da77d6bc741ffbdcd4ac0c379b6c9d423cb1f7c9"
+      },
+      "src/sma/verifier.rs": {
+        "byte_identical": true,
+        "sha256": "943f294e507d3505e725817c5c15f1494594a572ea976ac9e8cab97e9c926811"
+      }
+    }
+  },
+  "target": {
+    "author_commit": "b312e41b069857209eb680c156692bb5d2b456b4",
+    "author_tree": "caa8cd22b7df5d6e4698d6628b07ea4e8e23d451",
+    "eprint": "2025/1174 revision 2",
+    "profile": "BN254 n=m=1024",
+    "scheme": "Efficient Constant-Size Linkable Ring Signatures for Ad-Hoc Rings via Pairing-Based Set Membership Arguments"
+  },
+  "toolchain": {
+    "attack_workers": 1,
+    "cargo": "1.82.0 (8f40fc59f 2024-08-21)",
+    "honest_diagnostic_workers": 1,
+    "locked": true,
+    "offline": true,
+    "rustc": "1.82.0 (f6e511eec 2024-10-15)",
+    "unique_temp_child": "/data/tmp/ePrintAudit/tmp/lrs-independent-20261130-RGHDSV"
+  },
+  "verdict": "PASS_INDEPENDENT_REPRODUCTION__AUTHOR_FULL_VERIFIER_ENDPOINT_VALID",
+  "zero_query_assessment": {
+    "affected_by_honest_diagnostic": false,
+    "reason": "The attacker-only binary executed first, contains no call or import of the author signing algorithm, and receives no signature. The later honest diagnostic is a separate process on a distinct message; it exports only a Boolean result and no signature object. Its one signing invocation is therefore a stack-health measurement, not a signing-oracle output available to the attack."
+  }
+}
