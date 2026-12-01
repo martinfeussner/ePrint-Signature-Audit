@@ -74,10 +74,10 @@ README_ATTACK_ORDER = (
     "cube",
     "dss-ms",
     "constant-size-lrs",
+    "higher-bit-approx-isis",
 )
 README_CONDITIONAL_ORDER = (
     "d-james",
-    "higher-bit-approx-isis",
     "sphinx-in-the-head",
 )
 README_EXCLUSION_ORDER = (

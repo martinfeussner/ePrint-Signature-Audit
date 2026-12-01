@@ -14,7 +14,8 @@ reference:
 
 check:
 	PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -m py_compile \
-		__init__.py hbaisis_reference.py report.py
+		__init__.py direct_matrix.py independent_matrix.py \
+		hbaisis_reference.py report.py
 
 clean:
 	rm -rf __pycache__

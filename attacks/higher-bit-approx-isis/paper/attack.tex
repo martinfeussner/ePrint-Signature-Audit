@@ -18,10 +18,10 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={A Bit Too Approximate: A Conditional Section-6.4 Finding for Higher-Bit Approximate-ISIS},
+  pdftitle={A Bit Too Approximate: A Zero-Query Public-Block Forgery against Higher-Bit Approximate-ISIS},
   pdfauthor={Martin Feussner},
-  pdfsubject={Conditional specification finding for IACR ePrint 2022/1144},
-  pdfkeywords={digital signatures, lattices, Approx-ISIS, conditional theorem, specification}
+  pdfsubject={Public-key-only fresh-message forgery against IACR ePrint 2022/1144},
+  pdfkeywords={digital signatures, lattices, Approx-ISIS, public-key forgery, Hensel lifting}
 }
 \setlist{nosep,leftmargin=*}
 \setlength{\parindent}{1em}
@@ -29,469 +29,380 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{A Bit Too Approximate}
-\fancyhead[R]{Reassessed 30 November 2026}
+\fancyhead[R]{1 December 2026}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
 
 \title{\bfseries A Bit Too Approximate:\\
-A Conditional Section-6.4 Finding for Higher-Bit Approximate-ISIS}
+A Zero-Query Public-Block Forgery against Higher-Bit Approximate-ISIS}
 \author{Martin Feussner\\
 \small Selmer Center, University of Bergen\\
 \small \texttt{martin.feussner@uib.no}}
-\date{14 October 2026; corrected 30 November 2026}
+\date{1 December 2026}
 
 \begin{document}
 \maketitle
 
 \noindent\fcolorbox{black!50}{black!4}{\parbox{0.94\textwidth}{
+\textbf{AI provenance and review status.}
 This audit used the OpenAI model Daybreak Blue at the ultra reasoning level.
-OpenAI Codex generated and selected this paper's title and intentionally chose
+OpenAI Codex generated and selected this paper's title and deliberately chose
 ``A Bit Too Approximate'' as wordplay on the Higher-Bit Approximate-ISIS
-scheme name and on the verifier radius becoming too permissive. OpenAI Codex
-performed AI-assisted cryptanalysis, implementation, experimentation, and
-technical writing. A separately tasked AI agent performed hostile adversarial
-review, and a fresh-context AI agent independently reproduced the result from
-the pinned paper. The final exact-target attack-history recheck and independent
-Publication Reviewer gate passed at the time of the original release. A
-targeted reassessment completed on 30 November 2026 supersedes the earlier
-attack classification: the package is now a non-counted
-\texttt{CONDITIONAL\_FINDING}. No independent human verification was performed
-or required.}}
-
-\medskip
-\noindent\fcolorbox{red!65!black}{red!5}{\parbox{0.94\textwidth}{
-\textbf{Corrective reassessment (30 November 2026).}
-The zero-vector inequality below is a valid conditional Section~6.4 theorem,
-not an instantiated attack. The frozen paper supplies no complete advertised
-verifier, honest working profile, or unchanged author executable. Its third
-row also reports $\norm{y}=50533.7$ with $s=3989.3$, contradicting the tight
-$\beta=s$ setting used in Figure~2. This paper must not be cited as a verified
-forgery against a complete Higher-Bit Approximate-ISIS instantiation.}}
+scheme name and on the public approximation exposing an easy target-solving
+block. OpenAI Codex assisted with cryptanalysis, implementation, experiments,
+review coordination, and technical writing. A separately tasked AI agent
+performed hostile source review, and a fresh-context AI agent independently
+implemented and reproduced the full-parameter attack. A further independent
+AI adjudicator rederived the endpoint and approved promotion to a verified
+paper-level design attack. A separately tasked exact-byte Publication Reviewer
+checked and approved the final release package. No independent human
+verification was performed or required.}}
 
 \begin{abstract}
-We analyze Construction~1 of Le Dévéhat, Shizuya, and Hasegawa's higher-bit
-Approximate-ISIS signature proposal, IACR ePrint 2022/1144. Its paper-level
-verifier relation accepts $x$ when
-\[
-  \norm{x}\leq\beta
-  \quad\text{and}\quad
-  \norm{b^dAx-H(m)}\leq\alpha.
-\]
-Section~6.4 says parameter selection must respect
-$\norm{x}\leq s$ and
-$\norm{e}\leq b^\ell\sigma+\sqrt n\,b^d s$. Hence every threshold completion
-following that prescription has
-$\alpha\geq\sqrt n\,b^d s$. For all three Figure~3 columns labelled
-``This work,'' $b^d s>b^k-1$, while the paper defines
-$k=\lceil\log_bq\rceil$ and therefore $q\leq b^k$. The resulting symbolic
-error radius exceeds $\sqrt n(q-1)$, an upper bound on the Euclidean norm of
-every canonical vector in $\Z_q^n$. At $x=0$ the public-matrix term vanishes.
-Thus every completion implementing the paper-level relation and Section~6.4
-thresholds accepts the same public zero vector for every message and public
-key.
+We give a public-key-only fresh-message forgery against the explicit matrix
+Construction~1 of Le Dévéhat, Shizuya, and Hasegawa's Higher-Bit
+Approximate-ISIS signature proposal, IACR ePrint 2022/1144. Write
+$B=b^d$ and $Q=q/B$. The imported key generation begins with
+$A_0=[I_n,\widehat A\mid F-[I_n,\widehat A]R]$, where
+$\widehat A$ is uniform over $\Z_q^{n\times n}$, and publishes the
+coefficientwise higher-bit quotient of $A_0$. The public identity block then
+vanishes, while the following block
+$C=\lfloor\widehat A/B\rfloor$ is exactly uniform over
+$\Z_Q^{n\times n}$. For the TW-1 and TW-2 rows, $Q=32$.
 
-Full-dimension paper-level experiments covered all three row tuples, 64 target
-vectors per row, and both audit-selected residue lifts. All 384
-conditional-model checks accepted on one worker in 11.40 seconds with
-61,072 KiB peak resident memory. The paper does not publish concrete $\alpha$,
-$\beta$, or $\sigma$ values, a lift, hash serialization, complete Ring mapping,
-or its cited private implementation, and the replay performs no honest signing.
-The third printed row is inconsistent with the tight $\beta=s$ setting. The
-result is therefore a conditional theorem and specification/correctness
-warning, not an instantiated fresh-message forgery or counted attack.
+Whenever $C$ is invertible modulo two, an attacker hashes any fresh message,
+rounds each target coordinate upward to a multiple of $B$, solves one public
+linear system modulo 32, and places that solution in signature coordinates
+$[n,2n)$. Every canonical residual coefficient is then between $0$ and
+$B-1$. The signature and residual satisfy both the printed Section-6.4
+threshold prescription and the displayed empirical norms under unsigned and
+centered conventions. The attack uses zero signing queries and succeeds with
+exact probability
+$\prod_{i=1}^{n}(1-2^{-i})\approx0.288788095$ over honest key generation.
+
+Primary and independently written standard-library implementations reproduce
+the attack at the complete TW-1 and TW-2 dimensions, with singular-key and
+tamper controls. The claim is restricted to the paper's explicit matrix
+endpoint: no public author executable or wire codec was located, the paper's
+natural Ring completion remains underdefined, and TW-3 is not claimed. We make
+no novelty claim for Gaussian elimination, Hensel lifting, or modular inversion.
 \end{abstract}
 
 \section{Introduction}
 
-Approximate trapdoors permit a hash-and-sign construction to return a short
-preimage whose image is close, rather than equal, to a message-dependent
-target. Chen, Genise, and Mukherjee introduced the Approx-ISIS formulation and
-the corresponding approximate-trapdoor signature framework~\cite{cgm}. Le
-Dévéhat, Shizuya, and Hasegawa later proposed retaining only higher bits of the
-public matrix to reduce key and signature sizes~\cite{hbaisis}. Their
-Construction~1 follows the earlier hash-and-sign pattern while adding a
-$b^d$ approximation factor.
+Hash-and-sign lattice signatures use a trapdoor to sample a short preimage of
+a message-derived public target. Chen, Genise, and Mukherjee introduced
+approximate trapdoors, allowing the image to differ from its target by a
+bounded error~\cite{cgm}. Le Dévéhat, Shizuya, and Hasegawa proposed storing
+only the higher bits of the public matrix and signature coordinates to reduce
+space~\cite{hbaisis}. Their explicit matrix construction retains the
+approximate-trapdoor form but applies a coefficientwise quotient map to the
+public key.
 
-Approximation must remain smaller than the target space. Chen, Genise, and
-Mukherjee explicitly identify the generic zero-vector boundary: once the
-allowed error covers the target, the zero preimage is a trivial solution. We
-make no novelty claim for that observation. The issue here is its concrete
-interaction with the later paper's own parameter prescription. Section~6.4
-adds a term $\sqrt n\,b^d s$ to the required error bound. At every advertised
-``This work'' row, the scalar $b^d s$ alone exceeds the largest canonical
-coordinate $q-1$ by a factor between 3.89 and 67.63.
+The quotient exposes more than a generic loss in a reduction. The first two
+blocks of the imported public matrix are an identity and an independent
+uniform square matrix. Removing $d>0$ low bits maps the identity to zero and
+the uniform block to a uniform square matrix over the small quotient ring.
+For two advertised rows that quotient is $\Z_{32}$. A constant fraction of
+those public square blocks is invertible, turning signature generation into a
+public linear solve.
 
-For any hypothetical complete instantiation that obeys Section~6.4, the
-conditional consequence would be:
+Our contribution is the target-specific composition of this observation with
+the exact verification relation:
 \begin{itemize}
-  \item choose any message that has not been submitted to a signing oracle;
-  \item output the length-$m$ all-zero vector; and
-  \item make no signing query and use no secret-key information.
+  \item a zero-query algorithm producing a full in-domain signature on any
+        fresh hash target for every key with an invertible public block;
+  \item deterministic signature and residual bounds for TW-1 and TW-2;
+  \item the exact honest-key success probability; and
+  \item full-dimension primary and independent reproductions.
 \end{itemize}
-The implication is pointwise in every public matrix and random-oracle output.
-The experiment confirms row transcription, full dimensions, modular
-arithmetic, both audit-selected lift conventions, and the conditional-model
-comparison paths. It does not supply the missing complete verifier or honest
-working profile.
+This is a practical design-level break of the printed matrix construction,
+not merely recognition of weak keys: for each recognized key the algorithm
+immediately produces the forgery.
 
-\paragraph{Review status.}
-The original reproduction and review lanes passed their then-stated scope. The
-30 November 2026 reassessment retained the conditional theorem but found that
-the instantiated-verifier and honest-profile gates were not met. The result is
-classified as a non-counted \texttt{CONDITIONAL\_FINDING}.
+\paragraph{Attack history.}
+No prior public attack against the Higher-Bit Approximate-ISIS signature of
+ePrint 2022/1144 was located in the searches performed through 1 December
+2026. This is a dated search conclusion, not a priority or technique-novelty
+claim. Chen, Genise, and Mukherjee had already noted the generic zero-vector
+boundary for Approx-ISIS~\cite{cgm}; our public-block solve is separate from
+that observation.
 
-\section{Target and claim boundary}
+\section{Target and exact claim boundary}
 
 \subsection{Pinned target}
 
-The target is the PDF of \emph{On the Higher-bit Version of Approximate
-Inhomogeneous Short Integer Solution Problem}, IACR ePrint 2022/1144, by
-Anaëlle Le Dévéhat, Hiroki Shizuya, and Shingo Hasegawa~\cite{hbaisis}. The
-pinned PDF has SHA-256 digest
+The target is the 1 September 2022 PDF of \emph{On the Higher-bit Version of
+Approximate Inhomogeneous Short Integer Solution Problem}, IACR ePrint
+2022/1144~\cite{hbaisis}. Its SHA-256 digest is
 \begin{center}
 \small\ttfamily
 cbbbb33cacef911548d52de7990eff74479dbb2e4ab9467974770107458cabeb.
 \end{center}
-Its text extraction has SHA-256 digest
+The corresponding extracted text digest is
 \begin{center}
 \small\ttfamily
 b5b60db7b57c6a0cee37cd0a49a2a5039d8ed0cb7d7ee9ba3c9a19ae909a5bef.
 \end{center}
-The audit uses the mathematical construction and the three columns marked
-``This work'' in Figure~3.
+The target imports the matrix trapdoor construction of
+Chen--Genise--Mukherjee and prints its own matrix Gen, Sign, and Verify
+algorithms. No public author implementation, byte encoding, or concrete hash
+adapter is available. Accordingly, our endpoint is the complete mathematical
+matrix verifier, not a byte-for-byte implementation.
 
-\subsection{Paper-level verification relation}
+\subsection{Public matrix and compression}
 
-Construction~1 models
-$H:\{0,1\}^*\rightarrow\Z_q^n$ as a random oracle. The public key is a matrix
-\[
-  A\in\Z_{q/b^d}^{n\times m},
-\]
-and a signature is a vector $x\in\Z_{q/b^d}^{m}$. The verifier accepts exactly
-when
+The predecessor public key has the form
 \begin{equation}
-  \norm{x}\leq\beta,
-  \qquad
-  \norm{b^dAx-H(m)}\leq\alpha.
-  \label{eq:verify}
+ A_0=[\bar A\mid F-\bar A R],
+ \qquad \bar A=[I_n,\widehat A],
+ \qquad \widehat A\leftarrow U(\Z_q^{n\times n}).
+ \label{eq:a0}
 \end{equation}
-The paper uses the Euclidean norm by default. It does not specify which
-integer representative of the second modular vector is normed. We therefore
-analyze both common fixed conventions: canonical representatives in
-$\{0,\ldots,q-1\}$ and centered representatives around zero. Definition~8's
-existential error vector is no stricter than taking a centered representative.
-
-Section~6.4 derives the signing bounds
+The target defines $B=b^d$, applies its coefficientwise
+$\mathsf{HighBits}_d$ operation, and publishes
 \begin{equation}
-  \norm{x}\leq s,
-  \qquad
-  \norm{e}\leq b^\ell\sigma+\sqrt n\,b^d s,
-  \label{eq:bounds}
+ A=\mathsf{HighBits}_d(A_0)/B\in\Z_Q^{n\times m},
+ \qquad Q=q/B.
+ \label{eq:public}
 \end{equation}
-and immediately states that these bounds must be respected when setting the
-underlying parameters $\alpha$ and $\beta$. We formalize a
-\emph{Section~6.4-compliant completion} as any choice satisfying
+The signature is a vector $x\in\Z_Q^m$. For a random-oracle target
+$h=H(M)\in\Z_q^n$, the verifier checks
 \begin{equation}
-  \beta\geq s,
-  \qquad
-  \alpha\geq b^\ell\sigma+\sqrt n\,b^d s.
-  \label{eq:completion}
+ \norm{x}\leq\beta,
+ \qquad
+ \norm{BAx-h}\leq\alpha.
+ \label{eq:verify}
 \end{equation}
-The claim in this paper is limited to such completions. It does not silently
-replace $\alpha$ or $\beta$ with empirical norm entries from Figure~3.
 
-\subsection{Unavailable concrete profile}
+Section~6.4 states that parameter selection must respect the signing bounds
+\begin{equation}
+ \norm{x}\leq s,
+ \qquad
+ \norm{e}\leq b^\ell\sigma+\sqrt n\,B s.
+ \label{eq:paperbounds}
+\end{equation}
+Thus a compliant verifier has $\beta\geq s$ and
+$\alpha\geq b^\ell\sigma+\sqrt n B s$. We also compare with the smaller
+empirical $\norm{y}$ and $\norm{e}$ values printed in Figure~3; the attack
+satisfies both interpretations with substantial margins.
 
-Figure~3 prints $\tau$, described as the Gaussian width of the trapdoor $R$,
-rather than the $\sigma$ appearing in Equation~\eqref{eq:bounds}. It gives no
-concrete $\alpha$ or $\beta$, threshold-rounding rule, residue lift,
-hash-to-vector mapping, byte order, key encoding, or signature encoding. The
-proof-of-concept source is attributed to private communication. The table
-also relies on a Ring implementation without defining a complete mapping from
-the matrix construction to that structured representation.
+\subsection{Scope qualifications}
 
-These omissions prevent an exact implementation replay. They do not create
-an ambiguity in the quantified claim: increasing either radius preserves
-acceptance, $b^\ell\sigma$ is nonnegative, and the conservative lower term
-$\sqrt n\,b^d s$ already covers the target space.
+Figure~3's compact key sizes arise from a Ring implementation discussed only
+informally, whereas Equations~\eqref{eq:a0}--\eqref{eq:verify} specify the
+full matrix endpoint. We therefore do not attach the compact byte sizes to
+our matrix attack. A natural Ring completion admits a related inversion on
+one half of keys, but the paper does not print a complete Higher-Bit Ring
+Gen/Sign/Verify interface. That result is corroborative and is not a separate
+counted claim.
 
-\section{Conditional zero-vector theorem}
+\section{The public-block attack}
 
-\begin{lemma}[Target-space bounds]
-For $u\in\Z_q^n$, the Euclidean norm of its canonical representative is at
-most $\sqrt n(q-1)$. The norm of its centered representative is at most
-$\sqrt n\lfloor q/2\rfloor$.
-\end{lemma}
+\subsection{An exact uniform public block}
 
-\begin{proof}
-Every canonical coordinate lies between $0$ and $q-1$, so the sum of squared
-coordinates is at most $n(q-1)^2$. Every centered coordinate has absolute
-value at most $\lfloor q/2\rfloor$. Taking square roots gives the bounds.
-\end{proof}
+Because $1<B$, applying $\mathsf{HighBits}_d/B$ to $I_n$ gives the zero
+matrix. The next $n$ columns are
+\begin{equation}
+ C=\mathsf{HighBits}_d(\widehat A)/B
+   =\lfloor\widehat A/B\rfloor\in\Z_Q^{n\times n}.
+ \label{eq:c}
+\end{equation}
+For the attacked rows $q=BQ$. Every value in $\Z_Q$ therefore has exactly
+$B$ preimages in $\Z_q$ under the quotient map. Since the entries of
+$\widehat A$ are independent and uniform, so are the entries of $C$. This is
+an exact distributional statement; it uses no LWE assumption, simulator, or
+statistical approximation.
 
-\begin{theorem}[Section~6.4 conditional theorem]
-Suppose Construction~1 uses a Section~6.4-compliant threshold completion and
-a parameter row satisfying $b^d s>b^k-1$, where
-$k=\lceil\log_bq\rceil$. Then the length-$m$ vector $x=0$ is accepted for
-every message and every public matrix under either the canonical or centered
-lift.
+\subsection{Forgery algorithm}
+
+Given a public key and a fresh attacker-selected message $M$:
+\begin{enumerate}
+  \item Extract public columns $[n,2n)$ as $C$ and test whether $C\bmod2$ is
+        invertible over $\F_2$. If not, report failure.
+  \item Compute $h=H(M)$ using canonical representatives in
+        $\{0,\ldots,q-1\}$.
+  \item For each coordinate set
+        \[
+          t_i=\left\lceil h_i/B\right\rceil\bmod Q.
+        \]
+  \item Solve $Cz=t\pmod Q$. Our implementation uses binary elimination
+        followed by bitwise Hensel lifting from modulus 2 to modulus 32.
+  \item Return
+        \[
+          x=(0_n,z,0_{m-2n})\in\Z_Q^m.
+        \]
+\end{enumerate}
+No signing query, secret value, low-bit matrix, trapdoor, honest signature, or
+special message is used.
+
+\begin{theorem}[Correctness of the forgery]
+For TW-1 or TW-2, whenever $C\bmod2$ is invertible, the algorithm returns a
+signature satisfying the printed verifier for every target $h\in\Z_q^n$ and
+every Section-6.4-compliant threshold choice.
 \end{theorem}
 
 \begin{proof}
-At $x=0$, $\norm{x}=0\leq\beta$ and $b^dAx=0$ for every $A$. The second
-verification value is therefore the norm of a lift $[-H(m)]$ in $\Z_q^n$.
-The definition of $k$ implies $q\leq b^k$; the lemma and
-Equation~\eqref{eq:completion} with $\sigma\geq0$ give the exact chain
+Invertibility modulo two is equivalent to invertibility over $\Z_{32}$, so
+the public solve succeeds. Only the $C$ block contributes to $Ax$, and hence
 \[
- \norm{[-H(m)]}
- \leq \sqrt n(q-1)
- \leq \sqrt n(b^k-1)
- < \sqrt n\,b^d s
- \leq \alpha.
+ BAx=BCz=Bt\pmod q.
 \]
-The centered bound is no larger, so both inequalities in
-Equation~\eqref{eq:verify} hold for every $H(m)$ under the theorem's premises.
+If $h_i=Ba_i+r_i$ with $0\leq r_i<B$, upward rounding gives residual
+$0$ when $r_i=0$ and $B-r_i$ otherwise. Thus every canonical coefficient of
+$BAx-h$ lies in $[0,B-1]$. As $B-1<q/2$, centering changes none of these
+coefficients.
+
+Every unsigned solution coordinate lies in $[0,Q-1]$, yielding
+\[
+ \norm{x}\leq(Q-1)\sqrt n.
+\]
+The centered norm can only improve to at most $(Q/2)\sqrt n$. The residual
+satisfies
+\[
+ \norm{BAx-h}\leq(B-1)\sqrt n.
+\]
+For both attacked rows $(Q-1)\sqrt n<s$ and
+$(B-1)\sqrt n<\sqrt n B s\leq\alpha$. Therefore both verifier inequalities
+hold under unsigned and centered conventions. The numerical comparisons in
+Table~\ref{tab:rows} also show that the smaller displayed norms accept.
 \end{proof}
 
-For any instantiated verifier satisfying the theorem's premises, the candidate
-algorithm would be constant: output $0^m$. It needs the public parameter length
-$m$ but need not inspect $A$, query a signer, or know a secret key. Such an
-endpoint would yield a universal forgery. The frozen paper, however, does not
-supply a complete advertised verifier or honest working profile on which this
-conditional consequence was instantiated.
+\subsection{Exact success probability}
 
-\section{Figure-3 row tuples}
+A matrix over $\Z_{32}$ is invertible exactly when its reduction modulo two
+is invertible. Since $C\bmod2$ is a uniform binary matrix,
+\begin{equation}
+ \Pr[C\text{ invertible}]
+ =\frac{|\mathrm{GL}(n,2)|}{2^{n^2}}
+ =\prod_{i=1}^{n}(1-2^{-i}).
+ \label{eq:probability}
+\end{equation}
+At $n=512$ and $n=1024$, this equals
+$0.2887880950866024212788997219\ldots$ to the shown precision. The predicate
+is public and arises naturally from honest key generation. In the EUF/sEUF
+experiment the adversary forges on this constant fraction of keys and may
+fail otherwise; success need not hold for every key.
 
-Table~\ref{tab:rows} transcribes the three Figure~3 columns marked ``This
-work.'' Algorithm~2 states that its optimization requires $q=b^k$, giving
-$q=65536$ in each executable row. The proof above needs only the weaker
-relation $q\leq b^k$.
+\section{Parameters and experimental results}
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}lrrrrrrrr@{}}
-\toprule
-Row & $n$ & $b$ & $k$ & $\ell=d$ & $m$ & $s$ & $b^d s$ & $b^d s/(b^k-1)$\\
-\midrule
-75.0-bit AISIS  & 512  & 2 & 16 & 11 & 3584 & 1453.0 & 2,975,744.0 & 45.4069\\
-155.4-bit AISIS & 1024 & 2 & 16 & 11 & 7168 & 2163.9 & 4,431,667.2 & 67.6229\\
-153.9-bit AISIS & 1024 & 4 & 8  & 3  & 7168 & 3989.3 & 255,315.2 & 3.8959\\
-\bottomrule
-\end{tabular}
-\caption{Every printed ``This work'' tuple satisfies the conditional theorem
-by a wide margin. The tuples are not complete verifier instantiations; the
-claimed AISIS bit costs are labels from Figure~3, not estimates produced by
-this audit.}
+\caption{Deterministic full-row bounds.}
 \label{tab:rows}
-\end{table}
-
-The minimum scalar margin is about $3.8959$. Therefore no reasonable rounding
-of the one-decimal $s$ entries can close the inequality. The additive
-$b^\ell\sigma$ term, omitted from the conservative calculation, can only
-increase $\alpha$.
-
-\section{Conditional-model replay}
-
-\subsection{Design}
-
-The public reproducer is written solely with the Python standard library. For
-each printed row tuple it:
-\begin{enumerate}
-  \item generates a fresh uniform matrix at the full advertised
-        $n\times m$ dimensions in $\Z_{q/b^d}$;
-  \item derives multiple distinct fresh messages and maps each to
-        $\Z_q^n$ through a domain-separated SHAKE256 random-oracle adapter;
-  \item evaluates $b^dAx$ with a general matrix-vector routine on the
-        length-$m$ zero signature, with no special zero shortcut;
-  \item invokes the two inequalities of the audit-completed paper relation
-        under both canonical and centered lifts; and
-  \item records machine-readable row parameters, matrix and message-set
-        digests, exact norm comparisons, query counts, and diagnostics.
-\end{enumerate}
-The product for an unchanged matrix and signature is reused across messages.
-This is an optimization of the repeated verifier computation, not an
-algebraic shortcut: the initial product traverses the complete matrix through
-the same general routine also used for the in-domain unit-vector diagnostic.
-
-The SHAKE256 adapter is not presented as an author encoding. Since the theorem
-is pointwise for every target vector, no choice of random-oracle serialization
-can change the conditional implication. Likewise, the experiment's uniform
-public matrices are not trapdoor-certified keys, but $A0=0$ for every matrix.
-The reproducer therefore checks an audit-selected completion of the paper-level
-relation; it does not instantiate key generation, honest signing, or an author
-verifier.
-
-\subsection{Independent full-row result}
-
-A fresh-context agent derived its implementation from the pinned paper before
-reading the primary experiment. It generated three independent full-size
-matrices and 64 messages per row. Table~\ref{tab:results} summarizes the
-result.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lrrrl@{}}
-\toprule
-Row & Messages & Canonical & Centered & Matrix SHA-256 prefix\\
-\midrule
-TW-512-b2  & 64 & 64/64 & 64/64 & \texttt{f447b22372e1b45e}\ldots\\
-TW-1024-b2 & 64 & 64/64 & 64/64 & \texttt{aa0fa985706fef88}\ldots\\
-TW-1024-b4 & 64 & 64/64 & 64/64 & \texttt{d9fa77d778166b3e}\ldots\\
-\bottomrule
-\end{tabular}
-\caption{Accepted zero-vector checks in the independent conditional-model
-replay.}
-\label{tab:results}
-\end{table}
-
-All 384 conditional-model target checks accepted. The sequential run used one
-worker, 11.40 seconds wall time, 8.39 CPU seconds, and 61,072 KiB peak resident memory. It
-made zero signing queries and generated no honest signature. The independent
-results file has SHA-256 digest
-\begin{center}
-\small\ttfamily
-c350afc1310567ce31e93cd3b4456744fd8cabbe5ea17c34f105062d60533700.
-\end{center}
-
-\subsection{Precommitted diagnostics}
-
-The experiment does not use an invalid over-$\beta$ vector or a threshold
-chosen from an observed sample. Its matrix-path diagnostic evaluates the
-well-formed in-domain vector $e_0$ and confirms that $Ae_0$ differs from
-$A0$. Distinct-message checks require every oracle vector and multiple
-residual norms to differ.
-
-Figure~3's printed empirical $\norm{e}$ values are preregistered as diagnostic
-radii only, never as $\alpha$. In the independent 64-message run, the same
-well-formed zero signature produced the rejection counts in
-Table~\ref{tab:diagnostics}. These rejections show that the message hashing,
-lift, norm, and comparator paths are capable of rejecting in-domain inputs.
-
-\begin{table}[ht]
-\centering
-\small
 \begin{tabular}{@{}lrr@{}}
 \toprule
-Row & Canonical rejects & Centered rejects\\
+Quantity & TW-1 & TW-2\\
 \midrule
-TW-512-b2  & 64/64 & 32/64\\
-TW-1024-b2 & 64/64 & 22/64\\
-TW-1024-b4 & 64/64 & 59/64\\
+$(n,m,b,k,\ell,d)$ & $(512,3584,2,16,11,11)$ & $(1024,7168,2,16,11,11)$\\
+$q,B,Q$ & $65536,2048,32$ & $65536,2048,32$\\
+$s$ & $1453.0$ & $2163.9$\\
+Unsigned attack bound $(Q-1)\sqrt n$ & $701.449927$ & $992.0$\\
+Displayed $\norm{y}$ & $1072.2$ & $1535.5$\\
+Residual bound $(B-1)\sqrt n$ & $46318.322595$ & $65504.0$\\
+Displayed $\norm{e}$ & $428806.9$ & $607601.6$\\
+Section-6.4 term $\sqrt nBs$ & $67333400.37$ & $141813350.4$\\
 \bottomrule
 \end{tabular}
-\caption{In-domain diagnostic rejections at the printed Figure~3 empirical
-$\norm{e}$ radius. These values are not treated as verifier thresholds.}
-\label{tab:diagnostics}
 \end{table}
 
-The polished public reproducer adds a deterministic target-space diagnostic.
-It uses the valid vector
-\[
-  u_{\mathrm{diag}}=(q/2,\ldots,q/2)\in\Z_q^n,
-\]
-which must reject at the same printed diagnostic radius under both lifts. This
-vector and radius are fixed before any sample is drawn. It avoids a flaky or
-post-selected check while exercising the same residual-norm comparison.
+The retained primary research execution generated the original uniform
+matrix, compressed it coefficientwise, and forged at complete dimension. It
+took 0.27 seconds for TW-1 and 1.08 seconds for TW-2; the complete primary
+matrix suite, including controls, used 4.33 seconds wall time and 59,388 KiB
+peak resident memory on one AMD EPYC virtual CPU. Its unsigned
+signature/residual norms were $418.1495/27411.0217$ and
+$590.0542/37615.6464$.
 
-\section{Specification inconsistencies and limitations}
+A hostile reviewer wrote a separate implementation that imports no candidate
+module, reconstructs $\widehat A$ modulo $q$ before compression, performs
+fresh binary elimination during every lift, and checks both coefficient
+conventions. It independently accepted TW-1 and TW-2, rejected singular
+controls, and broke the exact rounded target under one-coordinate tampering.
+The final adjudicator replayed that implementation and independently
+rederived the public block, norms, and probability.
 
-The following observations bound the result and should be resolved by any
-future specification:
-\begin{enumerate}
-  \item \textbf{Missing thresholds.} Figure~3 publishes no concrete
-        $\alpha$, $\beta$, or $\sigma$. The result covers every completion
-        obeying Section~6.4 but does not describe an unavailable alternative
-        profile that ignores that section.
-  \item \textbf{Missing representation.} The paper specifies neither a
-        modular lift nor hash, key, or signature serialization. Both natural
-        fixed lifts pass; the proof holds for every hash vector.
-  \item \textbf{Private implementation.} The proof-of-concept is cited as
-        private communication. No source replay or interoperability claim is
-        made.
-  \item \textbf{Honest signing.} The audit did not attempt honest acceptance.
-        Doing so would require inventing missing $\alpha$, $\beta$, $\sigma$,
-        $\chi$, Ring mapping, and serialization details. The conditional
-        theorem is independent of an honest signing distribution, but attack
-        eligibility is not.
-  \item \textbf{Row-3 contradiction.} Figure~3 reports $s=3989.3$ but
-        $\norm{y}=50533.7$ in the third ``This work'' row, contrary to a
-        literal reading of Section~6.4's $\norm{x}\leq s$ bound.
-  \item \textbf{Size mismatch.} Figure~2's full matrix public-key size formula
-        does not reproduce Figure~3's kilobyte figures without an unstated
-        structured representation.
-  \item \textbf{Empirical error norms.} The printed $\norm{e}$ values are far
-        below the Section~6.4 worst-case bound and are not identified as
-        $\alpha$. They cannot be silently substituted for the verifier
-        threshold.
-\end{enumerate}
+The public package contains a compact primary implementation and a separate
+implementation with distinct labels and fresh-elimination structure. On the
+committed deterministic fixtures, the primary unsigned
+signature/residual norms are approximately $400.87/26967.95$ and
+$564.53/37329.17$; the independent values are approximately
+$402.13/26156.10$ and $575.84/37964.17$. These are reproduction fixtures,
+not an empirical estimate of the proven key probability.
 
-The result is a conditional specification theorem, not a demonstrated
-fresh-message forgery, secret-key recovery, or trapdoor recovery against a
-complete instantiation. It says nothing about a future revision that changes
-the correctness analysis and threshold rule.
+\paragraph{Controls.}
+Both implementations include one deterministically generated singular public
+block per row and refuse to forge from that square-block route. Both also
+modify one solution coordinate and require the exact rounded-target equation
+to break. Changed-message rejection is not a security boundary here: on an
+affected key the attacker simply solves again for the new target.
 
-\section{Prior work, attack history, and repair direction}
+\section{Security consequence and limitations}
 
-Chen, Genise, and Mukherjee introduced Approx-ISIS and approximate trapdoors
-for smaller hash-and-sign signatures~\cite{cgm}. The zero-vector boundary is
-part of that generic Approx-ISIS context, and this report claims no novelty
-for it. The concrete conditional finding is that the later higher-bit
-proposal's explicit Section~6.4 prescription crosses that boundary at each
-printed row tuple.
+The result is a zero-signing-query fresh-message forgery with constant
+success over honest key generation. It does not recover the trapdoor or claim
+that every key is forgeable. It remains a design attack because the
+recognizable event is produced by ordinary KeyGen and the same public
+calculation supplies the signature.
 
-No prior public attack against the Higher-Bit Approximate-ISIS hash-and-sign
-signature of ePrint 2022/1144 was located in the searches performed as of
-2026-10-14. This is a dated, bounded result and cannot exclude private,
-deleted, or unindexed work; it is not an absolute priority claim. The final
-search confidence is moderate-high.
+The following boundaries are material:
+\begin{itemize}
+  \item The demonstrated endpoint is the complete mathematical matrix
+        Construction~1, not author code or a wire encoding; neither is
+        published.
+  \item The compact Figure-3 sizes appear to use an underdefined Ring
+        realization. We do not claim those byte sizes or a deployed Ring
+        implementation.
+  \item A natural coefficientwise Ring completion has a related public-unit
+        attack with probability $1/2$, but it is not a separately verified
+        advertised endpoint and contributes no count.
+  \item TW-3 has $Q=1024$; neither its unsigned nor centered generic solution
+        bound falls below the conservative $\beta=s$ gate. We make no TW-3
+        claim.
+  \item The paper omits exact numeric $\alpha$, $\beta$, and $\sigma$ values.
+        The attack nevertheless lies below both the mandatory symbolic floor
+        and the displayed smaller norms for TW-1/TW-2.
+\end{itemize}
 
-A repair must make the verifier's accepted error region meaningfully smaller
-than the target space while retaining an honest-signature correctness margin.
-That requires revisiting the higher-bit approximation, signing-error analysis,
-and concrete thresholds together. Merely changing encodings, choosing a
-different lift, or rejecting the literal all-zero byte string has not been
-shown to restore unforgeability: a sound revision needs a complete
-specification and a new proof and full-parameter evaluation. This report does
-not validate a drop-in patch.
+An earlier audit package recorded the conditional all-zero theorem implied by
+Section~6.4's broad symbolic error prescription. A 30 November reassessment
+correctly retained that result only as a conditional specification finding
+because it had no complete instantiated endpoint. The public-block attack is
+new evidence: it uses the explicitly printed matrix key and product, produces
+a target-specific signature with a much smaller residual, and does not depend
+on a Ring mapping, sampler, simulator, or uninstantiated correctness slack.
+The historical theorem and fixtures remain preserved with the package.
 
-\section{Reproducibility and provenance}
+\section{Repair direction}
 
-The public artifact contains the complete standard-library source, three-row
-parameter transcription, deterministic quick and 64-target reference outputs,
-build files, this \LaTeX{} source, its PDF, and a SHA-256 manifest. Ordinary
-invocations draw a fresh 256-bit operating-system seed;
-reference invocations use disclosed deterministic fixtures. Every run is
-sequential with one worker and emits a machine-readable JSON record ending in
-the historical banner \texttt{ATTACK REPRODUCTION: PASS} when the conditional
-model passes.
+Removing or masking the obvious square block is not by itself a validated
+repair: the entire compressed public map must resist public short-preimage
+solving for the verifier's actual target radius. A revision should specify one
+complete matrix or Ring endpoint, concrete thresholds, residue conventions,
+hash-to-vector mapping, codecs, and interoperability vectors. It should then
+rederive correctness and unforgeability for the actual public-key
+distribution and test for solvable public subblocks and combinations of tail
+columns.
 
-The technical path was checked in three roles: primary reproduction, hostile
-adversarial review, and fresh-context independent reproduction. The later
-targeted reassessment retained the conditional theorem but rejected its attack
-eligibility because no complete advertised verifier, honest working profile,
-or author executable was instantiated. The package is classified as a
-non-counted \texttt{CONDITIONAL\_FINDING}. No independent human verification
-was performed or required. The PDF and checksum manifest were regenerated for
-the 30 November corrective release; this source and the package reassessment
-notice carry the current classification.
+\section{Reproducibility}
 
-The final-history handoff has SHA-256 digest
-\begin{center}
-\small\ttfamily
-daadbc0743cb5ff1c76d2b1cd842261157e3dd438f06bc35579ee1529431c81b,
-\end{center}
-and its sealed evidence manifest has SHA-256 digest
-\begin{center}
-\small\ttfamily
-9702681ceaaeb90882e0d04c9058f4558fe3f0a5412be2211bd3ede6212d4657.
-\end{center}
+The public reproducer uses only Python's standard library and one worker. Run
+\begin{verbatim}
+./reproducer/reproduce.sh --quick
+./reproducer/reproduce.sh --full
+\end{verbatim}
+from the attack directory. The quick path executes both full-dimensional
+primary attacks plus singular and tamper controls. The full path additionally
+runs the independently structured implementation. Successful output contains
+\texttt{ATTACK REPRODUCTION: PASS}, zero signing queries, and fresh-message
+acceptance. Deterministic JSON fixtures and SHA-256 package seals are included.
 
 \section*{Acknowledgements}
 The computations were performed on the Norwegian Research and Education Cloud (NREC), using resources provided by the University of Bergen and the University of Oslo.
@@ -499,21 +410,19 @@ The computations were performed on the Norwegian Research and Education Cloud (N
 \begin{thebibliography}{9}
 
 \bibitem{hbaisis}
-Anaëlle Le Dévéhat, Hiroki Shizuya, and Shingo Hasegawa.
-\newblock On the Higher-bit Version of Approximate Inhomogeneous Short Integer
-Solution Problem.
+A.~Le Dévéhat, H.~Shizuya, and S.~Hasegawa.
+\newblock On the Higher-bit Version of Approximate Inhomogeneous Short
+Integer Solution Problem.
 \newblock IACR Cryptology ePrint Archive, Report 2022/1144, 2022.
 \newblock \url{https://eprint.iacr.org/2022/1144}.
 
 \bibitem{cgm}
-Yilei Chen, Nicholas Genise, and Pratyay Mukherjee.
+Y.~Chen, N.~Genise, and P.~Mukherjee.
 \newblock Approximate Trapdoors for Lattices and Smaller Hash-and-Sign
 Signatures.
-\newblock In \emph{Advances in Cryptology--ASIACRYPT 2019}, LNCS 11923,
-pages 3--32. Springer, 2019.
-\newblock \url{https://doi.org/10.1007/978-3-030-34618-8_1}.
+\newblock In \emph{ASIACRYPT 2019}, LNCS 11922, pages 3--32, 2019.
+\newblock IACR ePrint 2019/1029.
 
 \end{thebibliography}
 
 \end{document}
-

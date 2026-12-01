@@ -25,8 +25,8 @@ and unchanged-author-verifier acceptance were demonstrated.
 | Known attacks excluded | 12 |
 | Schemes audited | 58 |
 | No practical attack found | 36 |
-| Verified and independently reproduced practical design attacks | 19 |
-| Conditional findings retained but not counted as verified attacks | 3 |
+| Verified and independently reproduced practical design attacks | 20 |
+| Conditional findings retained but not counted as verified attacks | 2 |
 
 ## Practical design attacks
 
@@ -51,6 +51,7 @@ and unchanged-author-verifier acceptance were demonstrated.
 | [CUBE](attacks/cube/) | 2026/920 initial/current | Partially blind BBS credential proof | Zero-query fresh-message forgery | Identity proof points and zero responses | BN254 five-word source and paper-complete profiles | 0 signing queries; 0.03 s; 2,048 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [DSS-MS](attacks/dss-ms/) | 2026/041 current landing-visible body | Dynamic sanitizable signature with multiple sanitizers | Global sanitizer-key recovery with fresh-message forgery | Public cross-Join repeated-common-factor GCD | BLS12-381/SHA-256, `n=3000`, `Join(+20)` | 1 valid signature; 7/8 one-Join independent successes; 372.77 s, 27,136 KiB peak, 1 worker for all eight trials | Verified; independently AI-reproduced |
 | [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Zero-query fresh-message false-membership forgery | Orient 254 valid KGO key pairs after the base challenge to cancel the missing SRS coefficient | BN254, `n=m=1024`, ccGro16, CPlink, optimized SMA | 1.16 s independent attack-only run, 18,856 KiB peak, 1 worker | Verified; independently AI-reproduced |
+| [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Zero-query fresh-message forgery on a constant fraction of honest keys | Invert the exact-uniform compressed public block modulo 32 and solve a ceiled target | Matrix Construction 1, TW-1 and TW-2 | 0.27 s TW-1; 1.08 s TW-2; 59,388 KiB peak, 1 worker | Verified; independently AI-reproduced |
 
 ## Conditional and algebraic findings
 
@@ -61,7 +62,6 @@ and are not counted in the verified-attack total.
 | Scheme | ePrint | Family | Result | Technique | Parameters | Cost | Status |
 |---|---|---|---|---|---|---|---|
 | [D-James](attacks/d-james/) | 2026/1650 v5 | HFE-minus-IP with Dragon bilinear terms | Equivalent-signer recovery for an unrestricted-map implementation branch | Hidden matrix-Gabidulin recovery and rank-metric completion | q5/128 unrestricted-coordinate model | about 490 s, 224.28 MB, 1 worker | Conditional finding; not counted as verified attack |
-| [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Conditional zero-vector acceptance theorem | Zero signature vector under the symbolic Section 6.4 threshold inequalities | Construction 1, conditional on a compliant instantiated threshold | 11.40 s model replay, 61,072 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 | [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) | 2024/649 frozen PDF | Fully dynamic group signature from symmetric primitives | Conditional zero-extension retargeting identity | Unframed message/randomizer boundary under an outer-H1 E.2 dispatcher | TEST2 typed model | 0.015 s typed-model replay, 21,504 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 
 ## Known attack exclusions
@@ -686,6 +686,8 @@ was located through 18 October 2026.
 
 [Constant-Size LRS](attacks/constant-size-lrs/) (ePrint 2025/1174 revision 2) omits the ordered ring from the optimized SMA base challenges. After fixing 254 public coefficient-bearing KGO pairs, their orientation represents any BN254 residue and cancels the sole unavailable SRS coefficient without search. The attack constructs real SMA/KZG, ccGro16, and CPlink objects and a complete `Signature<Bn254>` accepted on a fresh message by the unchanged author verifier, while the attacker key is absent from the 1,024-member KGO permutation. The independent attack-only run used zero signing queries, took 1.16 seconds and 18,856 KiB on one worker, and rejected changed-message and post-transcript ring controls. No outer signature codec was located in the pinned commit, so typed-verifier acceptance—not a 687-byte wire artifact—is claimed. Apart from this project's own post-result public conditional analysis, no prior independent public substantive exact-target attack was located through 30 November 2026; no general technique novelty is claimed.
 
+[Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) (ePrint 2022/1144, explicit matrix Construction 1) exposes an exact-uniform compressed `n`-by-`n` public block over `Z_32`. When that block is invertible modulo two—an exact `prod_i(1-2^-i)`, approximately 28.88%, of honest keys—a zero-query attacker solves a coefficientwise-ceiled fresh hash target and places the solution in signature coordinates `[n,2n)`. The resulting canonical residual coefficients lie in `[0,2047]`, and deterministic bounds pass the printed `s`, displayed norms, and Section-6.4 threshold floor for TW-1 and TW-2 under unsigned and centered conventions. Primary full-row runs took 0.27 and 1.08 seconds; a separate implementation independently reproduced both rows and controls. The claim is paper-level and excludes TW-3, an all-keys claim, author code or codecs, and the underdefined Ring endpoint. No prior public exact-target attack was located through 1 December 2026, and no general technique novelty is claimed.
+
 ## Conditional finding summaries
 
 [D-James](attacks/d-james/) (ePrint 2026/1650 v5) retains a reproduced
@@ -697,15 +699,6 @@ not belong to v5's displayed factor-through-single-`Y` family, whose
 cross-slice rank is at most 94. Because the paper does not resolve which key
 family is normative and no conforming v5 implementation exists, this is an
 implementation-branch result rather than a v5-wide verified attack.
-
-[Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) (ePrint
-2022/1144, Construction 1) retains the exact conditional inequality showing
-that the zero vector is accepted by any completion obeying the symbolic
-Section 6.4 thresholds. The 2026-11-30 reassessment could not identify numeric
-`alpha`, `beta`, or `sigma` values, a mandatory threshold prescription, or a
-complete advertised verifier; the reported Figure 3 norm data also do not
-supply an honest working row. The model executions remain useful evidence for
-the theorem, but they do not instantiate a verified advertised-scheme break.
 
 [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) (ePrint 2024/649, frozen
 PDF) retains the exact Appendix-E.2 zero-extension identity and its reproduced

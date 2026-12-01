@@ -1,14 +1,22 @@
 # Corrective reassessment of five findings — 30 November 2026
 
-> **Later full-verifier follow-up.** This document records the corrective
-> classification at the time it was released. Later on 30 November 2026, a
-> complete clone of the pinned Constant-Size LRS author source supplied the
-> previously missing SMA/KZG, ccGro16, CPlink, combined-signature, and ordinary
-> verifier endpoints. A complete zero-query fresh-message forgery then passed
-> the unchanged author typed verifier and independent reproduction. That new
-> evidence promotes Constant-Size LRS to `VERIFIED_ATTACK`; see the
+> **Later follow-ups and current status.** This document preserves the
+> corrective classifications as they stood when released on 30 November 2026.
+> Later that day, a complete clone of the pinned Constant-Size LRS author source
+> supplied the previously missing SMA/KZG, ccGro16, CPlink, combined-signature,
+> and ordinary-verifier endpoints. A complete zero-query fresh-message forgery
+> passed the unchanged author typed verifier and independent reproduction,
+> promoting Constant-Size LRS to `VERIFIED_ATTACK`; see the
 > [follow-up notice](../../attacks/constant-size-lrs/FULL-VERIFIER-FOLLOW-UP-2026-11-30.md).
-> The other four dispositions in this note are unchanged.
+> On 1 December 2026, a distinct Higher-Bit Approximate-ISIS attack against the
+> explicit matrix Construction 1 used its exact-uniform compressed public block
+> over `Z_32` to forge on a constant fraction of honest TW-1/TW-2 keys. That
+> zero-query direct-matrix result passed independent reproduction and promotes
+> Higher-Bit to `VERIFIED_ATTACK`; see the
+> [current package](../../attacks/higher-bit-approx-isis/). The dated table and
+> four historical bullets below remain as an audit trail, not as the current
+> catalog. D-James and Sphinx-in-the-Head remain conditional. Current totals are
+> 20 verified attacks and 2 conditional findings.
 
 This note records a targeted correction to five published audit packages. The
 review began from public-repository commit
@@ -20,9 +28,13 @@ separate adjudication against primary evidence. Agreement among reviewers was
 not treated as proof.
 
 The correction preserves the original derivations, programs, outputs, and
-papers as research history. It changes how the findings are classified and
-described: one remains a qualified verified attack, while four are retained as
-non-counted conditional findings.
+papers as research history. At the time, it classified one result as a
+qualified verified attack and retained four as non-counted conditional
+findings. The later Constant-Size LRS and Higher-Bit evidence described above
+supersedes two of those historical dispositions.
+
+The following table records the 30 November reassessment and is intentionally
+historical; it does not override the current catalog.
 
 | Scheme and exact target | Classification after reassessment | Controlling reason |
 |---|---|---|
@@ -50,7 +62,12 @@ frontier bug in the primary public reproducer; the separate verifier did not
 share that defect. See the package's
 [corrective notice](../../attacks/miraidon-s/REASSESSMENT-2026-11-30.md).
 
-## Four findings retained without attack-count credit
+## Historical 30 November dispositions without attack-count credit
+
+The four bullets in this section record the reassessment evidence as of 30
+November. The Constant-Size LRS and Higher-Bit classifications were later
+superseded by distinct complete attacks; their historical limitations remain
+useful for understanding what the later attacks do and do not claim.
 
 - **D-James.** Two full-size unrestricted-coordinate keys support the recovered
   equivalent signer and fresh-signing endpoint. At `n_y=111>n=94`, however,
@@ -60,13 +77,19 @@ share that defect. See the package's
 - **Higher-Bit Approximate-ISIS.** The symbolic threshold prescription implies
   zero-vector acceptance, but the advertised rows omit the values and complete
   semantics needed to instantiate an honest signer and verifier. The retained
-  result is a conditional theorem and specification warning. See the
-  [Higher-Bit notice](../../attacks/higher-bit-approx-isis/REASSESSMENT-2026-11-30.md).
+  zero-vector result is a conditional theorem and specification warning. That
+  remains the status of this historical theorem, but a distinct 1 December
+  direct-matrix forgery now controls the scheme's `VERIFIED_ATTACK`
+  classification. See the [Higher-Bit notice](../../attacks/higher-bit-approx-isis/REASSESSMENT-2026-11-30.md)
+  and [current package](../../attacks/higher-bit-approx-isis/).
 - **Constant-Size LRS.** The coefficient-level adaptive-ring construction and
   KZG identities survive review. The package does not construct the required
   SMA/KZG, ccGro16, and CPlink proof objects or obtain full-verifier acceptance,
-  so it does not yet establish a complete forgery or linkability-game win. See
-  the [LRS notice](../../attacks/constant-size-lrs/REASSESSMENT-2026-11-30.md).
+  so this historical package did not establish a complete forgery or
+  linkability-game win. The later full-verifier follow-up supplies those missing
+  objects and now controls the `VERIFIED_ATTACK` classification. See the
+  [LRS notice](../../attacks/constant-size-lrs/REASSESSMENT-2026-11-30.md) and
+  [follow-up](../../attacks/constant-size-lrs/FULL-VERIFIER-FOLLOW-UP-2026-11-30.md).
 - **Sphinx-in-the-Head.** Appendix E.2 supplies the relevant zero-extension
   identity, but applying it to the outer session identifier requires a dispatcher
   selected by the audit model rather than fixed by the frozen endpoint. The
@@ -77,9 +100,13 @@ share that defect. See the package's
 
 At the time of this corrective release, the dashboard and catalog counted 18
 verified practical design attacks and 4 conditional findings. The later
-Constant-Size LRS follow-up changes the current totals to 19 and 3,
-respectively. Conditional packages remain
-public so their exact algebra, negative controls, and limitations can be
-inspected; they contribute zero to the verified-attack total. Reclassification
-does not assert that the four underlying schemes are secure, and no result is
-transferred to a later revision without a new target and endpoint review.
+Constant-Size LRS follow-up changed those totals to 19 and 3. The 1 December
+Higher-Bit direct-matrix attack changes the current totals to 20 verified
+attacks and 2 conditional findings. The D-James and Sphinx-in-the-Head
+conditional packages remain public so their exact algebra, negative controls,
+and limitations can be inspected; they contribute zero to the verified-attack
+total. The historical conditional material for Constant-Size LRS and
+Higher-Bit also remains preserved, but their distinct later attacks control the
+current classification. Reclassification does not assert that either remaining
+conditional scheme is secure, and no result is transferred to a later revision
+without a new target and endpoint review.
