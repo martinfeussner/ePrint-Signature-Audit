@@ -1,0 +1,21 @@
+basis_load_and_public_certificate_seconds=1.740000 
+recovery_schema=djames-q5-128-public-basis-v1 gamma_rank=94 parent_dimension=2 
+output_trace_rank=73
+hfe_decode_seconds=0.910000 decoded_support=[ 0, 1, 93 ]
+error_ranks=[ 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 
+4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4 ] 
+z_plane_dimension=2
+ip_completion_valid=true
+dragon_maps_recovered=111 dragon_fit_valid=true
+full_public_map_reconstruction_valid=true
+fresh_message_hex=442d4a616d65732065786163742d736f757263652066726573682d7232206\
+96e646570656e64656e7420666f726765727920323032362d31322d3034 salt=1 
+root_attempts=28 forge_seconds=144.740000
+forged_signature_fq=[ 0, 4, 4, 1, 2, 1, 3, 4, 4, 3, 4, 0, 0, 1, 0, 2, 3, 2, 2, 
+0, 0, 4, 2, 1, 4, 2, 0, 2, 2, 1, 1, 0, 4, 1, 4, 4, 0, 0, 0, 4, 2, 4, 2, 1, 1, 3,
+3, 4, 3, 3, 3, 0, 0, 0, 1, 3, 3, 0, 0, 1, 1, 3, 3, 2, 2, 2, 4, 4, 4, 2, 3, 1, 3,
+3, 3, 1, 0, 0, 2, 1, 0, 2, 0, 2, 4, 4, 1, 3, 2, 2, 4, 1, 1, 3 ] 
+public_fixed_rhs_accept=true changed_message_accepting_salts=0 
+changed_message_reject=true
+total_seconds=233.690000 magma_memory_bytes_at_end=100827136

@@ -1,0 +1,6 @@
+# Preserve byte-exact generated/public-run artifacts while keeping the
+# candidate-wide Git whitespace gate meaningful for authored documentation.
+post-recovery-signer.m -whitespace
+prepare_magma_inputs.py -whitespace
+recovery/*.m -whitespace
+reference-attack-results.txt -whitespace

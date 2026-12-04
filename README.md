@@ -25,8 +25,8 @@ and unchanged-author-verifier acceptance were demonstrated.
 | Known attacks excluded | 12 |
 | Schemes audited | 58 |
 | No practical attack found | 36 |
-| Verified and independently reproduced practical design attacks | 20 |
-| Conditional findings retained but not counted as verified attacks | 2 |
+| Verified and independently reproduced practical design attacks | 21 |
+| Conditional findings retained but not counted as verified attacks | 1 |
 
 ## Practical design attacks
 
@@ -52,6 +52,7 @@ and unchanged-author-verifier acceptance were demonstrated.
 | [DSS-MS](attacks/dss-ms/) | 2026/041 current landing-visible body | Dynamic sanitizable signature with multiple sanitizers | Global sanitizer-key recovery with fresh-message forgery | Public cross-Join repeated-common-factor GCD | BLS12-381/SHA-256, `n=3000`, `Join(+20)` | 1 valid signature; 7/8 one-Join independent successes; 372.77 s, 27,136 KiB peak, 1 worker for all eight trials | Verified; independently AI-reproduced |
 | [Constant-Size LRS](attacks/constant-size-lrs/) | 2025/1174 rev. 2 | Pairing-based linkable ring signature with KZG-backed SMA | Zero-query fresh-message false-membership forgery | Orient 254 valid KGO key pairs after the base challenge to cancel the missing SRS coefficient | BN254, `n=m=1024`, ccGro16, CPlink, optimized SMA | 1.16 s independent attack-only run, 18,856 KiB peak, 1 worker | Verified; independently AI-reproduced |
 | [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) | 2022/1144 | Lattice hash-and-sign with higher-bit approximate trapdoors | Zero-query fresh-message forgery on a constant fraction of honest keys | Invert the exact-uniform compressed public block modulo 32 and solve a ceiled target | Matrix Construction 1, TW-1 and TW-2 | 0.27 s TW-1; 1.08 s TW-2; 59,388 KiB peak, 1 worker | Verified; independently AI-reproduced |
+| [D-James](attacks/d-james/) | 2026/1650 cited source at `4328ab3` | HFE-minus-IP with Dragon bilinear terms | Zero-query public-only equivalent signer and fresh-message forgery against the homogeneous source endpoint | Hidden matrix-Gabidulin recovery and rank-metric HFE-IP completion | `d-james-128-q5` source profile; printed revision 7 excluded | 323.254 s summed stage wall; 250,880 KiB peak, 1 worker | Verified; independently AI-reproduced |
 
 ## Conditional and algebraic findings
 
@@ -61,7 +62,6 @@ and are not counted in the verified-attack total.
 
 | Scheme | ePrint | Family | Result | Technique | Parameters | Cost | Status |
 |---|---|---|---|---|---|---|---|
-| [D-James](attacks/d-james/) | 2026/1650 v5 | HFE-minus-IP with Dragon bilinear terms | Equivalent-signer recovery for an unrestricted-map implementation branch | Hidden matrix-Gabidulin recovery and rank-metric completion | q5/128 unrestricted-coordinate model | about 490 s, 224.28 MB, 1 worker | Conditional finding; not counted as verified attack |
 | [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) | 2024/649 frozen PDF | Fully dynamic group signature from symmetric primitives | Conditional zero-extension retargeting identity | Unframed message/randomizer boundary under an outer-H1 E.2 dispatcher | TEST2 typed model | 0.015 s typed-model replay, 21,504 KiB peak, 1 worker | Conditional finding; not counted as verified attack |
 
 ## Known attack exclusions
@@ -688,17 +688,9 @@ was located through 18 October 2026.
 
 [Higher-Bit Approximate-ISIS](attacks/higher-bit-approx-isis/) (ePrint 2022/1144, explicit matrix Construction 1) exposes an exact-uniform compressed `n`-by-`n` public block over `Z_32`. When that block is invertible modulo two—an exact `prod_i(1-2^-i)`, approximately 28.88%, of honest keys—a zero-query attacker solves a coefficientwise-ceiled fresh hash target and places the solution in signature coordinates `[n,2n)`. The resulting canonical residual coefficients lie in `[0,2047]`, and deterministic bounds pass the printed `s`, displayed norms, and Section-6.4 threshold floor for TW-1 and TW-2 under unsigned and centered conventions. Primary full-row runs took 0.27 and 1.08 seconds; a separate implementation independently reproduced both rows and controls. The claim is paper-level and excludes TW-3, an all-keys claim, author code or codecs, and the underdefined Ring endpoint. No prior public exact-target attack was located through 1 December 2026, and no general technique novelty is claimed.
 
-## Conditional finding summaries
+[D-James](attacks/d-james/) (ePrint 2026/1650, exact cited source at `mjosaarinen/xdjames@4328ab3`) exposes a two-dimensional hidden Gabidulin parent in the public Dragon cross tensor. Public recovery and HFE-IP completion produced an equivalent signer and a nonzero canonical fresh-message signature accepted by the unchanged `d-james-128-q5` source verifier with zero signing queries. A prospectively sealed 1/1 fresh-key run took 323.254 seconds summed stage wall time and 250,880 KiB peak RSS on one worker; changed-message, mutation, zero, and malformed-encoding controls rejected, and independent validation and hostile review passed. The claim is limited to the homogeneous zero-target, no-`N`, unrestricted-coordinate source endpoint and explicitly excludes the materially different printed revision 7, other rows, and an all-key theorem. Patarin--Roullet's distinct 8 October MinRank-S note and the component methods are credited, and no absolute priority claim is made.
 
-[D-James](attacks/d-james/) (ePrint 2026/1650 v5) retains a reproduced
-equivalent-signer recovery for the unrestricted-coordinate public-key family:
-the public Dragon cross tensor exposes a generalized Gabidulin structure, and
-the recovered signer produced fresh signatures on two independently generated
-keys. The 2026-11-30 reassessment found that these rank-111 executed keys do
-not belong to v5's displayed factor-through-single-`Y` family, whose
-cross-slice rank is at most 94. Because the paper does not resolve which key
-family is normative and no conforming v5 implementation exists, this is an
-implementation-branch result rather than a v5-wide verified attack.
+## Conditional finding summaries
 
 [Sphinx-in-the-Head](attacks/sphinx-in-the-head/) (ePrint 2024/649, frozen
 PDF) retains the exact Appendix-E.2 zero-extension identity and its reproduced

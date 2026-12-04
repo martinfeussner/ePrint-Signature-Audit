@@ -1,0 +1,26 @@
+{
+  "canonical_roundtrip": true,
+  "changed_accepting_salts": [],
+  "claimed_salt": 1,
+  "fresh_accepting_salts": [
+    1
+  ],
+  "pass": true,
+  "profile": "d-james-128-q5",
+  "public_input_sha256": "6a0d2899ab0892d7de7c10698455ce608898df679eca95eabfbff1a1e7dfbc0d",
+  "public_key_bytes": 315763,
+  "public_key_sha256": "c0eedaf0857048101b3c9a28858a819494ad5d94502406f0d546d6167c4dbfd0",
+  "schema": "djames-xdjames-exact-endpoint-verification-v1",
+  "secret_key_or_seed_loaded": false,
+  "signature_bytes": 28,
+  "signature_hex": "c2bb1bec6d88a61e96c7d4581626ac43aeee881f989d8c93a21f2403",
+  "signature_nonzero": true,
+  "signature_sha256": "67379f3e62c40732fa72080c038063fc9eecfafda2a97c0b2ba97e6ff5d7fa61",
+  "signing_function_called": false,
+  "source_commit": "4328ab366c066554094033297eb1ef3ec8b21c6f",
+  "unchanged_source_verify_changed": false,
+  "unchanged_source_verify_fresh": true,
+  "unchanged_source_verify_malformed": false,
+  "unchanged_source_verify_mutated": false,
+  "unchanged_source_verify_zero": false
+}

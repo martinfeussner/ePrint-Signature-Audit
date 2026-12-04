@@ -75,9 +75,9 @@ README_ATTACK_ORDER = (
     "dss-ms",
     "constant-size-lrs",
     "higher-bit-approx-isis",
+    "d-james",
 )
 README_CONDITIONAL_ORDER = (
-    "d-james",
     "sphinx-in-the-head",
 )
 README_EXCLUSION_ORDER = (
